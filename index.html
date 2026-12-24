@@ -71,13 +71,29 @@ h2{margin:6px 12px 8px;font-size:18px}
 .note{margin:0 12px 14px;font-size:13px;color:#6b84a8}
 .embed body,body.embed{padding:0;background:#fff}
 body.embed .win{border:0;max-width:none}
-body.embed .count,body.embed h1,body.embed .sub,body.embed h2,body.embed .list,body.embed .note{display:none}
+body.embed .count,body.embed h1,body.embed .sub,body.embed .note{display:none}
+body.embed h2{margin:10px 8px 6px}body.embed .list{margin:0 8px 10px}
 body.embed .tools{margin:6px 8px}
 body.embed .room{margin:0 8px 6px}
+.obj[data-id=char] img{animation:breathe 2.6s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes breathe{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-1.5%) scaleY(1.015)}}
+.obj[data-id=cloud] img{animation:floaty 3.4s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6%)}}
+.obj[data-id=kitten]{transition:left 2.2s ease-in-out,top 2.2s ease-in-out}
+.steam{position:absolute;width:9%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.85);opacity:0;animation:steam 2.4s ease-out infinite;pointer-events:none}
+@keyframes steam{0%{opacity:0;transform:translateY(0) scale(.5)}25%{opacity:.9}100%{opacity:0;transform:translateY(-160%) scale(1.4)}}
+@media(prefers-reduced-motion:reduce){.obj[data-id=char] img,.obj[data-id=cloud] img,.steam{animation:none}}
+body.full{padding:0;margin:0;height:100vh;overflow:hidden;background:url(bushes.svg) center bottom/100% 100% no-repeat,url(sky.svg) center/cover no-repeat,#0a1430}
+body.full .win{border:0;background:transparent;max-width:none;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+body.full .bar,body.full .count,body.full h1,body.full .sub,body.full h2,body.full .list,body.full .note{display:none}
+body.full .tools{position:fixed;top:10px;left:10px;margin:0;z-index:5}
+body.full .tools .now{background:#fffe;border-radius:12px}
+body.full .room{width:min(100vw,177.78vh);margin:0;background:url(room_cut.png) center/100% 100% no-repeat;border-radius:0}
+body.full .panel{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);background:#fff;margin:0;z-index:5}
 </style>
 </head>
 <body>
-<script>try{if(window.self!==window.top)document.body.classList.add('embed')}catch(e){document.body.classList.add('embed')}</script>
+<script>if(/[?&]mode=desktop/.test(location.search))document.body.classList.add('full');else try{if(window.self!==window.top)document.body.classList.add('embed')}catch(e){document.body.classList.add('embed')}</script>
 <div class="win" id="win">
  <div class="bar"><span>my room</span><span><i style="background:#ff9aa2"></i><i style="background:#ffd27a"></i><i style="background:#9ad1a8"></i></span></div>
  <div class="count"><span>TODAY 12 | TOTAL 2026</span><span id="kst">한국 시간</span></div>
@@ -141,7 +157,7 @@ const O=[
  ['desk','desk','책상','열이 나고 아파요','body',[70,48,6.5]],
  ['laptop','laptop','노트북','민원·서류를 처리해야 해요','right',[78,58,5.5]],
  ['phone','phone','전화기','급하게 전화할 곳이 필요해요','danger',[73,64,4.5]],
- ['door','door','현관문','밖에 나가서 갈 곳 찾기','near',[85,55.5,7]],
+ ['door','door','현관문','밖으로 나가기 (노션으로)','exit',[85,55.5,7]],
  ['mailbox','mailbox','우편함','고지서가 왔어요','m:ins,money',[82,50,3.8]],
  ['umbrella','umbrella','우산','보험·구독 정리 / 오늘 날씨','m:ins,weatherN,weatherK',[90,60,2.8]],
  ['piggy','piggy','돼지 저금통','돈이 급하거나 관리하고 싶어요','money',[66,72,4.6]],
@@ -162,7 +178,7 @@ const room=document.getElementById('room'), now=document.getElementById('nowText
 const CLOCK=`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff8ec" stroke="#c9945a" stroke-width="7"/>${Array.from({length:12},(_,i)=>`<line x1="50" y1="9" x2="50" y2="${i%3?14:17}" stroke="#c9945a" stroke-width="${i%3?2:3.5}" transform="rotate(${i*30} 50 50)"/>`).join('')}<line class="hh" x1="50" y1="50" x2="50" y2="28" stroke="#5a3b2e" stroke-width="6" stroke-linecap="round"/><line class="mm" x1="50" y1="50" x2="50" y2="17" stroke="#5a3b2e" stroke-width="4" stroke-linecap="round"/><line class="ss" x1="50" y1="56" x2="50" y2="14" stroke="#ff5c8a" stroke-width="2" stroke-linecap="round"/><circle cx="50" cy="50" r="4" fill="#ff5c8a"/></svg>`;
 const POSE={char:['st/char1.png','st/char2.png','st/char3.png','st/char4.png'],kitten:['st/kit1.png','st/kit2.png','st/kit3.png','st/kit4.png']};
 const PMSG={char:['안녕! 반가워요','책 읽는 중이에요','기지개 쭈욱~','따뜻한 차 한잔'],kitten:['야옹?','쿨쿨 자는 중','털실 놀이!','기지개 쭈욱~']};
-const inner=o=>POSE[o[0]]?`<img class="pose" src="${POSE[o[0]][(state[o[0]]&&state[o[0]].p)||0]}" alt="">`:o[1]==='clock'?CLOCK:o[1]==='bed'?`<img src="st/bed_base.png" alt=""><img class="layer blanket" src="st/bed_blanket.png" alt="">`:`<img src="st/${o[1]}.png" alt="">`+(o[1]==='window'?`<div class="glass"></div><div class="wx"><i class="sun"></i>${Array.from({length:14},(_,i)=>`<i class="drop" style="left:${(i*7.3)%100}%;animation-delay:${(i*.13)%.8}s"></i>`).join('')}${Array.from({length:12},(_,i)=>`<i class="flake" style="left:${(i*8.7+3)%100}%;animation-delay:${(i*.41)%3.2}s"></i>`).join('')}</div>`:'');
+const inner=o=>POSE[o[0]]?`<img class="pose" src="${POSE[o[0]][(state[o[0]]&&state[o[0]].p)||0]}" alt="">`:o[1]==='clock'?CLOCK:o[1]==='bed'?`<img src="st/bed_base.png" alt=""><img class="layer blanket" src="st/bed_blanket.png" alt="">`:`<img src="st/${o[1]}.png" alt="">`+(o[1]==='kitchen'?[0,.8,1.6].map((d,i)=>`<i class="steam" style="left:${18+i*5}%;top:2%;animation-delay:${d}s"></i>`).join(''):'')+(o[1]==='window'?`<div class="glass"></div><div class="wx"><i class="sun"></i>${Array.from({length:14},(_,i)=>`<i class="drop" style="left:${(i*7.3)%100}%;animation-delay:${(i*.13)%.8}s"></i>`).join('')}${Array.from({length:12},(_,i)=>`<i class="flake" style="left:${(i*8.7+3)%100}%;animation-delay:${(i*.41)%3.2}s"></i>`).join('')}</div>`:'');
 const WALL=['window','aircon','firstaid','frame','clock','mirror','cloud','rug'];
 room.innerHTML=`<svg class="bath" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="tile" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="skewY(-18) skewX(0)"><rect width="26" height="26" fill="#e6f4fb"/><path d="M26 0V26H0" fill="none" stroke="#b9dcef" stroke-width="2"/></pattern></defs><polygon points="129,691 352,620 544,681 321,752" fill="url(#tile)" stroke="#9cc8e3" stroke-width="2"/><polygon points="352,620 544,681 544,470 352,412" fill="#d8eef8" stroke="#9cc8e3" stroke-width="2"/><polygon points="352,412 544,470 544,460 352,402" fill="#c4e3f3"/><polygon points="395,520 470,543 470,668 395,645" fill="#bfe0f1" stroke="#9cc8e3" stroke-width="2"/><circle cx="462" cy="600" r="4" fill="#7aa8c8"/></svg>`+O.map(o=>`<div class="obj${WALL.includes(o[0])?'':' floor'}" tabindex="0" role="button" data-id="${o[0]}" aria-label="${esc(o[2])}: ${esc(o[3])}">${inner(o)}</div>`).join('')
  +`<span class="tip" id="tip"></span><div class="menu" id="menu" role="menu"></div>`
@@ -178,14 +194,14 @@ window.addEventListener('load',all);new ResizeObserver(all).observe(room);all();
 
 const tip=document.getElementById('tip'), menu=document.getElementById('menu');
 const find=e=>{const t=e.target.closest&&e.target.closest('.obj');return t?O.find(o=>o[0]===t.dataset.id):null;};
-const hint=o=>{const a=o[4];if(a==='none')return;now.innerHTML=`<b>${esc(o[2])}</b> ${esc(o[3])}`+(L[a]?` → ${esc(L[a][0])} · ${L[a][1]}쪽`:'');};
+const hint=o=>{const a=o[4];if(a==='none')return;if(a==='exit'){now.innerHTML='<b>현관문</b> 문을 열고 나가면 노션 다이어리로 가요';return;}now.innerHTML=`<b>${esc(o[2])}</b> ${esc(o[3])}`+(L[a]?` → ${esc(L[a][0])} · ${L[a][1]}쪽`:'');};
 room.addEventListener('pointerover',e=>{const o=find(e);if(!o)return;const t=el(o[0]);tip.textContent=o[2];tip.style.left=(t.offsetLeft+t.offsetWidth/2)+'px';tip.style.top=t.offsetTop+'px';tip.style.display='block';hint(o);});
 room.addEventListener('pointerout',e=>{if(find(e))tip.style.display='none';});
 
 const openMenu=(o,cx,cy)=>{const keys=o[4].slice(2).split(',');menu.innerHTML=keys.map(k=>{const v=L[k]?{t:L[k][0]+' · '+L[k][1]+'쪽',s:'노션 다이어리',u:NOTION+L[k][2]}:EXT[k];return `<a role="menuitem" href="${v.u}" target="_blank" rel="noopener">${esc(v.t)}<small>${esc(v.s)}</small></a>`;}).join('');
  menu.classList.add('open');const r=room.getBoundingClientRect(),mw=menu.offsetWidth,mh=menu.offsetHeight;
  menu.style.left=Math.max(6,Math.min(cx-r.left-mw/2,r.width-mw-6))+'px';menu.style.top=Math.max(6,Math.min(cy-r.top+10,r.height-mh-6))+'px';menu.querySelector('a').focus();};
-const act=(o,cx,cy)=>{const a=o[4];if(a==='none')return;if(o[0]==='window'&&!el('window').classList.contains('peek')){el('window').classList.add('peek');now.innerHTML='<b>앗!</b> 창밖에 수상한 사람이… 한 번 더 누르면 의외의 긴급 번호로 가요';setTimeout(()=>el('window').classList.remove('peek'),6000);return;}if(a==='pose'){const s=S(o[0]);s.p=((s.p||0)+1)%4;save();el(o[0]).querySelector('.pose').src=POSE[o[0]][s.p];now.innerHTML=`<b>${esc(o[2])}</b> ${PMSG[o[0]][s.p]}`;requestAnimationFrame(()=>apply(o));return;}if(a==='list'){document.getElementById('list').scrollIntoView({behavior:'smooth'});return;}
+const act=(o,cx,cy)=>{const a=o[4];if(a==='none')return;if(a==='exit'){const u=NOTION.slice(0,-1);if(document.body.classList.contains('embed'))window.open(u,'_blank','noopener');else location.href=u;return;}if(o[0]==='window'&&!el('window').classList.contains('peek')){el('window').classList.add('peek');now.innerHTML='<b>앗!</b> 창밖에 수상한 사람이… 한 번 더 누르면 의외의 긴급 번호로 가요';setTimeout(()=>el('window').classList.remove('peek'),6000);return;}if(a==='pose'){const s=S(o[0]);s.p=((s.p||0)+1)%4;save();el(o[0]).querySelector('.pose').src=POSE[o[0]][s.p];now.innerHTML=`<b>${esc(o[2])}</b> ${PMSG[o[0]][s.p]}`;requestAnimationFrame(()=>apply(o));return;}if(a==='list'){document.getElementById('list').scrollIntoView({behavior:'smooth'});return;}
  if(a.startsWith('m:')){openMenu(o,cx,cy);return;}window.open(NOTION+L[a][2],'_blank','noopener');};
 document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target))menu.classList.remove('open');});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.classList.remove('open');});
@@ -215,6 +231,10 @@ room.addEventListener('pointermove',e=>{if(!drag||!edit)return;const dx=e.client
 room.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;if(edit){if(d.moved)save();return;}if(!d.moved)act(d.o,e.clientX,e.clientY);});
 room.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const o=find(e);if(!o)return;e.preventDefault();if(edit){pick(o);return;}const t=el(o[0]).getBoundingClientRect();act(o,t.left+t.width/2,t.top+t.height/2);});
 
+// idle life: kitten wanders and changes pose by itself (not saved)
+setInterval(()=>{if(edit||drag||document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const o=O.find(o=>o[0]==='kitten'),e=el('kitten'),s=state.kitten||{},d=o[5];
+ const bx=s.x??d[0],by=s.y??d[1];const nx=Math.max(bx-6,Math.min(bx+6,parseFloat(e.style.left)+(Math.random()*6-3))),ny=Math.max(by-3,Math.min(by+3,parseFloat(e.style.top)+(Math.random()*3-1.5)));
+ e.style.left=nx+'%';e.style.top=ny+'%';if(Math.random()<.5){const p=Math.floor(Math.random()*4);e.querySelector('.pose').src=POSE.kitten[p];}},6000);
 // Korea time clock
 const fmt=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit',second:'2-digit',hour12:false});
 const tick=()=>{const p=Object.fromEntries(fmt.formatToParts(new Date()).map(x=>[x.type,x.value]));const h=+p.hour%24,m=+p.minute,s=+p.second,c=el('clock');
