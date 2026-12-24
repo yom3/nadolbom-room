@@ -22,7 +22,7 @@ h1{margin:14px 12px 2px;font-size:clamp(26px,5vw,40px);line-height:1.1;color:#3b
 .now{flex:1 1 280px;padding:8px 12px;border:2px solid var(--line);min-height:44px;display:flex;gap:8px;align-items:center}
 .now b{color:#d14d7a}
 .room{position:relative;margin:0 12px 10px;border-radius:6px;overflow:hidden;aspect-ratio:16/9;background:url(sky.svg) center/cover no-repeat,#0a1430;touch-action:none;user-select:none}
-.obj{position:absolute;display:block;cursor:pointer;transform-origin:50% 92%;--sx:1;--sy:1;--rot:0deg;transform:scaleX(var(--sx)) scaleY(var(--sy)) rotate(var(--rot))}
+.obj{position:absolute;display:block;cursor:pointer;transform-origin:50% 92%;--sx:1;--sy:1;--rot:0deg;transform:scaleX(var(--sx)) scaleY(var(--sy)) skewY(var(--rot))}
 .bath{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 .season{font-size:13px;color:#7a8fb0}
 .obj img,.obj svg{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none}
@@ -34,7 +34,7 @@ h1{margin:14px 12px 2px;font-size:clamp(26px,5vw,40px);line-height:1.1;color:#3b
 .obj[data-id=cloud]:hover>img:first-child,.obj[data-id=cloud]:focus-visible>img:first-child,.obj[data-id=cloud].peek>img:first-child{opacity:1}
 .obj[data-id=cloud]:hover .wcloud,.obj[data-id=cloud]:focus-visible .wcloud,.obj[data-id=cloud].peek .wcloud{opacity:0}
 .view .obj:hover,.view .obj:focus-visible{animation:wob .45s ease-in-out infinite alternate;outline:none}
-@keyframes wob{0%{transform:scaleX(var(--sx)) scaleY(var(--sy)) rotate(calc(var(--rot) - 2.5deg)) scale(1.04)}100%{transform:scaleX(var(--sx)) scaleY(var(--sy)) rotate(calc(var(--rot) + 2.5deg)) scale(1.07) translateY(-2%)}}
+@keyframes wob{0%{transform:scaleX(var(--sx)) scaleY(var(--sy)) skewY(var(--rot)) rotate(-2.5deg) scale(1.04)}100%{transform:scaleX(var(--sx)) scaleY(var(--sy)) skewY(var(--rot)) rotate(2.5deg) scale(1.07) translateY(-2%)}}
 .edit .obj{cursor:grab}
 .edit .obj.sel{outline:2px dashed #ff5c8a;outline-offset:3px}
 .edit .obj:active{cursor:grabbing}
@@ -123,7 +123,7 @@ body.wp .install,body.wp .itip,body.wp .tools{display:none!important}
 .itip{position:absolute;right:1.2%;bottom:calc(2% + 44px);z-index:8000;max-width:300px;max-height:80%;overflow:auto;background:#fff;color:#2f4f7f;border:2px solid #ff8fab;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;display:none}
 .itip.open{display:block}
 body.full .itip{position:fixed;right:14px;bottom:60px}
-.obj.dragging{transform:translateY(-6%) scale(1.06) scaleX(var(--sx)) scaleY(var(--sy)) rotate(var(--rot))!important;transition:transform .15s;z-index:3000!important;filter:drop-shadow(0 10px 6px rgba(60,40,20,.25))}
+.obj.dragging{transform:translateY(-6%) scale(1.06) scaleX(var(--sx)) scaleY(var(--sy)) skewY(var(--rot))!important;transition:transform .15s;z-index:3000!important;filter:drop-shadow(0 10px 6px rgba(60,40,20,.25))}
 .bsw{display:flex;gap:4px;flex-wrap:wrap}.bsw button{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #9cc8e3;cursor:pointer}.bsw button[aria-pressed=true]{box-shadow:0 0 0 2px #ff6f96}
 .bath{transform-origin:0 0}
 .rugbox svg{display:block;width:100%;height:auto}
@@ -134,6 +134,11 @@ body.full .itip{position:fixed;right:14px;bottom:60px}
 .obj[data-id=sign] svg{display:block;width:100%;height:auto;transform:skewY(-17.7deg)}
 .obj[data-id=calendar] svg{display:block;width:100%;height:auto;transform:skewY(17.2deg)}
 .signin{position:absolute;z-index:9500;font:inherit;font-size:15px;font-weight:700;padding:6px 10px;border:2px solid #ff8fab;border-radius:10px;width:170px;text-align:center;color:#8a5a3a;background:#fff}
+.hdl{position:absolute;z-index:8500;pointer-events:none;display:none;border:1.5px dashed #ff5c8a}
+.hdl.on{display:block}.hdl i{position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;border:2.5px solid #ff5c8a;pointer-events:auto;touch-action:none;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.hdl .hs{right:-9px;bottom:-9px;cursor:nwse-resize}.hdl .hh{left:calc(50% - 8px);top:-9px;cursor:ns-resize}.hdl .hk{right:-9px;top:calc(50% - 8px);cursor:ns-resize;background:#ffd1dc}
+.hdl i::after{position:absolute;left:18px;top:-2px;font-size:11px;font-weight:700;color:#d8577a;white-space:nowrap;background:#fff;border-radius:6px;padding:0 4px;opacity:0;transition:opacity .2s}
+.hdl i:hover::after{opacity:1}.hdl .hs::after{content:'크기'}.hdl .hh::after{content:'세로'}.hdl .hk::after{content:'기울기'}
 </style>
 </head>
 <body>
@@ -200,7 +205,7 @@ const O=[
  ['bed','bed','침대','푹 쉬고 싶어요','mind',[35,42,14.5]],
  ['laundry','laundry','빨래 바구니','빨래랑 쓰레기가 쌓였어요','house',[35.5,77,4.4]],
  ['desk','desk','책상','열이 나고 아파요','body',[50.3,40,6.3]],
- ['laptop','laptop','노트북','민원·서류를 처리해야 해요','right',[57,75,5]],
+ ['laptop','laptop','노트북','민원·서류를 처리해야 해요','right',[40,66,7]],
  ['phone','phone','전화기','급하게 전화할 곳이 필요해요','danger',[61.5,64,4.2]],
  ['door','door2','현관문','밖으로 나가기 (노션으로)','exit',[85.5,47,6]],
  ['mailbox','mailbox','우편함','고지서가 왔어요','m:ins,money',[83,72,3]],
@@ -221,7 +226,7 @@ const HUE=[['원래',null],['주황',150],['노랑',190],['초록',260],['민트
 const flt=v=>v===null||v===undefined?'none':v==='g'?'grayscale(1) brightness(1.05)':`hue-rotate(${v}deg) saturate(1.1)`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='nadolbom-room-v1';
-const DEF={"window":{"x":67.7,"y":38.9,"f":false},"washer":{"x":30.9,"y":65.2,"w":5.5},"mirror":{"x":17.7,"y":50.1,"f":true,"w":5.1},"sink":{"x":18.5,"y":62.9},"toilet":{"f":true,"x":10.1,"y":66.9},"bed":{"x":36.2,"y":49.0},"char":{"x":40.2,"y":46.9,"z":2000},"rug":{"x":42.3,"y":78.1,"w":19.4},"piggy":{"x":48.4,"y":44.5},"shelf":{"x":57.0,"y":34.7,"c":190,"f":true},"desk":{"x":51.5,"y":44.9,"w":8.4},"frame":{"x":42.6,"y":24.2,"w":5.6},"cloud":{"x":38.6,"y":36.8},"kitchen":{"h":1.3,"x":66.6,"y":59.1},"phone":{"x":62.2,"y":73.8,"w":5.1},"sofa":{"x":48.2,"y":59.4,"w":17.4},"laptop":{"x":43.4,"y":72.4,"c":null,"f":true},"mat":{"x":30.1,"y":80.6,"c":260,"f":true},"scale":{"x":41.5,"y":95.0},"laundry":{"x":27.7,"y":71.8},"petbag":{"x":77.4,"y":76.6},"recycle":{"f":true,"c":190,"x":69.4,"y":78.3,"h":1.1,"w":7.2},"fridge":{"f":false,"c":null,"x":59.1,"y":47.2,"w":7.6},"door":{"x":83.3,"y":45.0,"w":6.6},"umbrella":{"x":87.8,"y":64.2},"mailbox":{"x":94.2,"y":70.6,"w":4.4},"kitten":{"x":55.7,"y":85.7},"clock":{"x":61.5,"y":20.1,"w":7.0},"bath":{"s":1.1,"v":1.8},"firstaid":{"x":27.0,"y":45.6,"f":true},"aircon":{"x":33.6,"y":15.1}};
+const DEF={"window":{"x":67.7,"y":38.9,"f":false},"washer":{"x":30.9,"y":65.2,"w":5.5},"mirror":{"x":17.7,"y":50.1,"f":true,"w":5.1},"sink":{"x":18.5,"y":62.9},"toilet":{"f":true,"x":10.1,"y":66.9},"bed":{"x":36.2,"y":49.0},"char":{"x":40.2,"y":46.9,"z":2000},"rug":{"x":42.3,"y":78.1,"w":19.4},"piggy":{"x":48.4,"y":44.5},"shelf":{"x":57.0,"y":34.7,"c":190,"f":true},"desk":{"x":51.5,"y":44.9,"w":8.4},"frame":{"x":42.6,"y":24.2,"w":5.6},"cloud":{"x":38.6,"y":36.8},"kitchen":{"h":1.3,"x":66.6,"y":59.1},"phone":{"x":62.2,"y":73.8,"w":5.1},"sofa":{"x":48.2,"y":59.4,"w":17.4},"laptop":{"x":41,"y":64,"w":7,"f":true},"mat":{"x":30.1,"y":80.6,"c":260,"f":true},"scale":{"x":41.5,"y":95.0},"laundry":{"x":27.7,"y":71.8},"petbag":{"x":77.4,"y":76.6},"recycle":{"f":true,"c":190,"x":69.4,"y":78.3,"h":1.1,"w":7.2},"fridge":{"f":false,"c":null,"x":59.1,"y":47.2,"w":7.6},"door":{"x":83.3,"y":45.0,"w":6.6},"umbrella":{"x":87.8,"y":64.2},"mailbox":{"x":94.2,"y":70.6,"w":4.4},"kitten":{"x":55.7,"y":85.7},"clock":{"x":61.5,"y":20.1,"w":7.0},"bath":{"s":1.1,"v":1.8},"firstaid":{"x":27.0,"y":45.6,"f":true},"aircon":{"x":33.6,"y":15.1}};
 const fresh=()=>JSON.parse(JSON.stringify(DEF));
 let state=fresh();try{const v=localStorage.getItem(KEY);if(v)state=JSON.parse(v)}catch(e){state=fresh()}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
@@ -245,7 +250,7 @@ const CAL=()=>{const {y,m,d}=kst(),first=new Date(Date.UTC(y,m-1,1)).getUTCDay()
   c+=`<text x="${cx}" y="${cy}" font-size="9.5" text-anchor="middle" font-weight="${h?700:500}" fill="${col}">${n}</text>`;}
  return `<svg class="cal" viewBox="0 0 140 160" aria-hidden="true"><rect x="2" y="8" width="136" height="150" rx="8" fill="#fffdf8" stroke="#e8d9c4" stroke-width="2"/><g style="filter:${flt((state.calendar||{}).c)}"><rect x="2" y="8" width="136" height="28" rx="8" fill="#ff9fb4"/><rect x="2" y="26" width="136" height="10" fill="#ff9fb4"/></g><text x="70" y="28" font-size="15" font-weight="700" text-anchor="middle" fill="#fff">${y}. ${m}월</text><g fill="#c9b79f"><circle cx="35" cy="8" r="4"/><circle cx="105" cy="8" r="4"/></g><g stroke="#8a7a66" stroke-width="2.4" stroke-linecap="round"><path d="M35 2v9M105 2v9"/></g>${c}</svg>`;};
 const SIGN=()=>{const n=esc(state.roomName||'내 방');const fs=n.length>7?18:n.length>4?23:28;return `<svg class="signsvg" viewBox="0 0 200 86" aria-hidden="true"><path d="M60 22 L100 2 L140 22" fill="none" stroke="#8a6a4a" stroke-width="2.4"/><circle cx="100" cy="3" r="3.5" fill="#c9a27a"/><rect x="6" y="20" width="188" height="62" rx="14" fill="#f6d9a8" stroke="#b98552" stroke-width="4"/><rect x="15" y="28" width="170" height="46" rx="9" fill="#fff6e6" stroke="#e7c391" stroke-width="2" stroke-dasharray="4 3"/><text x="100" y="${51+fs*.35}" font-size="${fs}" font-weight="800" text-anchor="middle" fill="#8a5a3a" font-family="inherit">${n}</text><g fill="#ff8fab"><circle cx="24" cy="36" r="3"/><circle cx="176" cy="66" r="3"/></g></svg>`;};
-const inner=o=>o[1]==='sign'?SIGN():o[1]==='calendar'?CAL():o[1]==='petbag'?PET:POSE[o[0]]?`<img class="pose" src="${POSE[o[0]][(state[o[0]]&&state[o[0]].p)??(o[0]==='kitten'?3:0)]}" alt="">`:o[1]==='clock'?CLOCK:o[1]==='cloud'?`<img src="st/cloud.png" alt=""><img class="wcloud" src="st/cloud_white.png?v=2" alt="">`:o[1]==='bed'?`<img src="st/bed_base.png" alt=""><img class="layer blanket" src="st/bed_blanket.png" alt="">`:`<img src="st/${o[1]}.png${o[1]==='laundry'?'?v=2':o[1]==='door2'?'?v=3':''}" alt="">`+(o[1]==='kitchen'?[0,.8,1.6].map((d,i)=>`<i class="steam" style="left:${18+i*5}%;top:2%;animation-delay:${d}s"></i>`).join(''):'')+(o[1]==='window'?`<div class="glass"></div><div class="wx"><i class="sun"></i>${Array.from({length:14},(_,i)=>`<i class="drop" style="left:${(i*7.3)%100}%;animation-delay:${(i*.13)%.8}s"></i>`).join('')}${Array.from({length:12},(_,i)=>`<i class="flake" style="left:${(i*8.7+3)%100}%;animation-delay:${(i*.41)%3.2}s"></i>`).join('')}</div>`:'');
+const inner=o=>o[1]==='sign'?SIGN():o[1]==='calendar'?CAL():o[1]==='petbag'?PET:POSE[o[0]]?`<img class="pose" src="${POSE[o[0]][(state[o[0]]&&state[o[0]].p)??(o[0]==='kitten'?3:0)]}" alt="">`:o[1]==='clock'?CLOCK:o[1]==='cloud'?`<img src="st/cloud.png" alt=""><img class="wcloud" src="st/cloud_white.png?v=2" alt="">`:o[1]==='bed'?`<img src="st/bed_base.png" alt=""><img class="layer blanket" src="st/bed_blanket.png" alt="">`:`<img src="st/${o[1]}.png${o[1]==='laundry'||o[1]==='laptop'?'?v=2':o[1]==='door2'?'?v=3':''}" alt="">`+(o[1]==='kitchen'?[0,.8,1.6].map((d,i)=>`<i class="steam" style="left:${18+i*5}%;top:2%;animation-delay:${d}s"></i>`).join(''):'')+(o[1]==='window'?`<div class="glass"></div><div class="wx"><i class="sun"></i>${Array.from({length:14},(_,i)=>`<i class="drop" style="left:${(i*7.3)%100}%;animation-delay:${(i*.13)%.8}s"></i>`).join('')}${Array.from({length:12},(_,i)=>`<i class="flake" style="left:${(i*8.7+3)%100}%;animation-delay:${(i*.41)%3.2}s"></i>`).join('')}</div>`:'');
 const WALL=['sign','calendar','window','aircon','firstaid','frame','clock','mirror','cloud','rug'];
 room.innerHTML=`<div class="garden"></div><div class="shell"></div><div class="fx" id="fx"></div><svg class="bath" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="tile" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="skewY(-18) skewX(0)"><rect width="26" height="26" fill="#e6f4fb"/><path d="M26 0V26H0" fill="none" stroke="#b9dcef" stroke-width="2"/></pattern><pattern id="wtile" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="skewY(-17.7)"><rect width="22" height="22" fill="#eef8fd"/><path d="M22 0V22H0" fill="none" stroke="#c6e4f3" stroke-width="1.6"/></pattern></defs><g id="bAll"><g id="bTile"><polygon points="129,691 352,620 544,681 321,752" fill="url(#tile)" stroke="#9cc8e3" stroke-width="2"/></g><g id="bWall"><g id="bBack"><polygon points="129,691 352,620 352,412 129,483" fill="url(#wtile)" stroke="#9cc8e3" stroke-width="2"/><polygon points="129,691 352,620 352,610 129,681" fill="#b9dcef"/></g><g id="bPart"><polygon points="352,620 544,681 544,470 352,412" fill="#d8eef8" stroke="#9cc8e3" stroke-width="2"/><polygon points="352,620 544,681 544,671 352,610" fill="#b9dcef"/><polygon points="544,681 558,676 558,465 544,470" fill="#b7dbef" stroke="#9cc8e3" stroke-width="2"/><polygon points="352,412 544,470 558,465 366,407" fill="#f1f9fd" stroke="#9cc8e3" stroke-width="2"/></g><polygon points="395,520 470,543 470,668 395,645" fill="#bfe0f1" stroke="#9cc8e3" stroke-width="2"/><circle cx="462" cy="600" r="4" fill="#7aa8c8"/></g></g></svg>`+O.map(o=>`<div class="obj${WALL.includes(o[0])?'':' floor'}" tabindex="0" role="button" data-id="${o[0]}" aria-label="${esc(o[2])}: ${esc(o[3])}">${inner(o)}</div>`).join('')
  +`<span class="tip" id="tip"></span><button type="button" class="install" id="installBtn">움직이는 배경화면</button><div class="itip" id="itip" role="status"></div><div class="menu" id="menu" role="menu"></div>`
@@ -322,6 +327,25 @@ function editSign(){const e=el('sign'),r=room.getBoundingClientRect(),q=e.getBou
  const done=ok=>{if(ok){state.roomName=inp.value.trim().slice(0,12);save();e.innerHTML=SIGN();}inp.remove();};
  inp.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter')done(true);if(ev.key==='Escape')done(false);});inp.addEventListener('blur',()=>done(true));inp.addEventListener('pointerdown',ev=>ev.stopPropagation());now.textContent='방 이름을 쓰고 Enter를 누르세요.';}
 setInterval(()=>{const c=el('calendar');if(c){const t=CAL();if(c.innerHTML!==t)c.innerHTML=t;}},60000);
+// corner handles on the selected thing: size (corner), height (top), slant (side)
+const H=document.createElement('div');H.className='hdl';H.innerHTML='<i class="hs" title="크기"></i><i class="hh" title="세로"></i><i class="hk" title="기울기"></i>';
+const placeH=()=>{if(!edit||!sel){H.classList.remove('on');return;}const t=sel==='bath'?room.querySelector('#bAll'):el(sel);if(!t){H.classList.remove('on');return;}
+ const r=room.getBoundingClientRect(),q=t.getBoundingClientRect();H.style.left=(q.left-r.left)+'px';H.style.top=(q.top-r.top)+'px';H.style.width=q.width+'px';H.style.height=q.height+'px';
+ H.querySelector('.hk').style.display=sel==='bath'?'none':'';H.classList.add('on');};
+setInterval(placeH,120);
+let hd=null;
+H.addEventListener('pointerdown',e=>{const k=e.target.closest('i');if(!k||!sel)return;e.stopPropagation();e.preventDefault();k.setPointerCapture(e.pointerId);
+ const q=H.getBoundingClientRect();if(sel==='bath'){const b=state.bath||(state.bath={});hd={k:k.className,sx:e.clientX,sy:e.clientY,w0:q.width,h0:q.height,s0:b.s||1,v0:b.v||1};}
+ else{const o=O.find(o=>o[0]===sel),s=S(sel);hd={k:k.className,sx:e.clientX,sy:e.clientY,w0:q.width,h0:q.height,ww:s.w??o[5][2],hh:s.h||1,rr:s.r||0};}});
+H.addEventListener('pointermove',e=>{if(!hd)return;const dx=e.clientX-hd.sx,dy=e.clientY-hd.sy;
+ if(sel==='bath'){const b=state.bath;if(hd.k==='hs')b.s=Math.max(.6,Math.min(1.8,hd.s0*(1+dx/hd.w0)));if(hd.k==='hh')b.v=Math.max(.5,Math.min(2.2,hd.v0*(1-dy/hd.h0)));bathApply();placeH();return;}
+ const o=O.find(o=>o[0]===sel),s=S(sel);
+ if(hd.k==='hs')s.w=Math.max(1.5,Math.min(45,hd.ww*(1+dx/hd.w0)));
+ if(hd.k==='hh')s.h=Math.max(.4,Math.min(3,hd.hh*(1-dy/hd.h0)));
+ if(hd.k==='hk')s.r=Math.max(-45,Math.min(45,Math.round(hd.rr+dy*.4)));
+ apply(o);placeH();});
+H.addEventListener('pointerup',()=>{if(hd){hd=null;save();}});
+room.appendChild(H);
 // edit mode
 let edit=false, sel=null, drag=null;
 const modeBtn=document.getElementById('modeBtn'), win=document.getElementById('win');
