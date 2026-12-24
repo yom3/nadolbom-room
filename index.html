@@ -86,10 +86,10 @@ body.embed .room{margin:0 8px 6px}
 .obj[data-id=cloud] img{animation:floaty 3.4s ease-in-out infinite}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6%)}}
 .obj[data-id=kitten]{transition:left 2.2s ease-in-out,top 2.2s ease-in-out}
-.obj[data-id=kitten].walk .pose{animation:kithop .32s ease-in-out infinite alternate}
-.obj[data-id=char].walk .pose{animation:charstep .45s ease-in-out infinite alternate}
-@keyframes charstep{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-3%) rotate(2deg)}}
-@keyframes kithop{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-12%) rotate(3deg)}}
+.obj[data-id=kitten].walk .pose{animation:kithop .22s ease-in-out infinite alternate}
+.obj[data-id=char].walk .pose{animation:charstep .3s ease-in-out infinite alternate}
+@keyframes charstep{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-7%) rotate(4deg)}}
+@keyframes kithop{from{transform:translateY(0) rotate(-5deg)}to{transform:translateY(-22%) rotate(5deg)}}
 .steam{position:absolute;width:9%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.85);opacity:0;animation:steam 2.4s ease-out infinite;pointer-events:none}
 @keyframes steam{0%{opacity:0;transform:translateY(0) scale(.5)}25%{opacity:.9}100%{opacity:0;transform:translateY(-160%) scale(1.4)}}
 @media(prefers-reduced-motion:reduce){.obj[data-id=char] img,.obj[data-id=cloud] img,.steam{animation:none}}
@@ -341,7 +341,7 @@ const roamer=(id,speed,walkPose,restPoses,restMin,restMax,front)=>{let P=null,G=
   if(dist<=sp){P=G;G=null;wait=restMin+Math.random()*(restMax-restMin);e.querySelector('.pose').src=POSE[id][restPoses[Math.floor(Math.random()*restPoses.length)]];}
   else{P=[P[0]+dx/dist*sp,P[1]+dy/dist*sp];e.style.setProperty('--sx',dx<0?-1:1);e.classList.add('walk');}
   e.style.transition='none';e.style.left=(P[0]-w/2)+'%';e.style.top=(P[1]-h)+'%';e.style.zIndex=front?2900:Math.round(P[1]*10)+5;};};
-const roamK=roamer('kitten',11,3,[0,2,3],.8,2.4,true), roamC=roamer('char',5,0,[0,1,2,3],3,7,false);
+const roamK=roamer('kitten',19,3,[0,2,3],.3,1.2,true), roamC=roamer('char',9,0,[0,1,2,3],1,3,false);
 let rT=0;setInterval(()=>{const t=performance.now(),dt=rT?Math.min(.1,(t-rT)/1000):0;rT=t;roamK(dt);roamC(dt);},40);
 // season by Korea date (override with ?season=spring|summer|autumn|winter)
 const SEA=(()=>{const q=(location.search.match(/season=(\w+)/)||[])[1];if(['spring','summer','autumn','winter'].includes(q))return q;
