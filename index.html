@@ -87,6 +87,8 @@ body.embed .room{margin:0 8px 6px}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6%)}}
 .obj[data-id=kitten]{transition:left 2.2s ease-in-out,top 2.2s ease-in-out}
 .obj[data-id=kitten].walk .pose{animation:kithop .32s ease-in-out infinite alternate}
+.obj[data-id=char].walk .pose{animation:charstep .45s ease-in-out infinite alternate}
+@keyframes charstep{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-3%) rotate(2deg)}}
 @keyframes kithop{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-12%) rotate(3deg)}}
 .steam{position:absolute;width:9%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.85);opacity:0;animation:steam 2.4s ease-out infinite;pointer-events:none}
 @keyframes steam{0%{opacity:0;transform:translateY(0) scale(.5)}25%{opacity:.9}100%{opacity:0;transform:translateY(-160%) scale(1.4)}}
@@ -326,21 +328,21 @@ room.addEventListener('pointerup',e=>{if(!drag||drag.bath)return;const d=drag;dr
 room.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const o=find(e);if(!o)return;e.preventDefault();if(edit){pick(o);return;}const t=el(o[0]).getBoundingClientRect();act(o,t.left+t.width/2,t.top+t.height/2);});
 
 // idle life: kitten wanders and changes pose by itself (not saved)
-// kitten runs around the whole floor, stops for a moment, then runs again
-let kT=0,kP=null,kG=null,kWait=0;
+// cats wander around the whole floor, rest for a while, then move again
 const floorPt=()=>{for(let i=0;i<30;i++){const u=.12+Math.random()*.76,v=.12+Math.random()*.76;if(u<.5&&v<.42)continue;
  return [FL[0]+u*(FB[0]-FL[0])+v*(FF[0]-FL[0]),FL[1]+u*(FB[1]-FL[1])+v*(FF[1]-FL[1])];}return [55,75];};
-function kitRun(t){const dt=kT?Math.min(.1,(t-kT)/1000):0;kT=t;const e=el('kitten');if(!e)return;
- if(edit||drag||document.hidden){e.classList.remove('walk');kP=null;return;}
- const w=parseFloat(e.style.width)||4,kh=e.offsetHeight/room.offsetHeight*100;
- if(!kP)kP=[parseFloat(e.style.left)+w/2,parseFloat(e.style.top)+kh];
- if(kWait>0){kWait-=dt;e.classList.remove('walk');if(kWait<=0)e.querySelector('.pose').src=POSE.kitten[3];return;}
- if(!kG)kG=floorPt();
- const dx=kG[0]-kP[0],dy=kG[1]-kP[1],dist=Math.hypot(dx,dy*1.8),sp=11*dt;
- if(dist<=sp){kP=kG;kG=null;kWait=.8+Math.random()*1.6;if(Math.random()<.4)e.querySelector('.pose').src=POSE.kitten[[0,2][Math.floor(Math.random()*2)]];}
- else{kP=[kP[0]+dx/dist*sp,kP[1]+dy/dist*sp];e.style.setProperty('--sx',dx<0?-1:1);e.classList.add('walk');}
- e.style.transition='none';e.style.left=(kP[0]-w/2)+'%';e.style.top=(kP[1]-kh)+'%';e.style.zIndex=2900;}
-setInterval(()=>kitRun(performance.now()),40);
+const roamer=(id,speed,walkPose,restPoses,restMin,restMax,front)=>{let P=null,G=null,wait=Math.random()*2;
+ return dt=>{const e=el(id);if(!e)return;if(edit||drag||document.hidden){e.classList.remove('walk');P=null;return;}
+  const w=parseFloat(e.style.width)||4,h=e.offsetHeight/room.offsetHeight*100;if(!h)return;
+  if(!P)P=[parseFloat(e.style.left)+w/2,parseFloat(e.style.top)+h];
+  if(wait>0){wait-=dt;e.classList.remove('walk');if(wait<=0)e.querySelector('.pose').src=POSE[id][walkPose];return;}
+  if(!G)G=floorPt();
+  const dx=G[0]-P[0],dy=G[1]-P[1],dist=Math.hypot(dx,dy*1.8),sp=speed*dt;
+  if(dist<=sp){P=G;G=null;wait=restMin+Math.random()*(restMax-restMin);e.querySelector('.pose').src=POSE[id][restPoses[Math.floor(Math.random()*restPoses.length)]];}
+  else{P=[P[0]+dx/dist*sp,P[1]+dy/dist*sp];e.style.setProperty('--sx',dx<0?-1:1);e.classList.add('walk');}
+  e.style.transition='none';e.style.left=(P[0]-w/2)+'%';e.style.top=(P[1]-h)+'%';e.style.zIndex=front?2900:Math.round(P[1]*10)+5;};};
+const roamK=roamer('kitten',11,3,[0,2,3],.8,2.4,true), roamC=roamer('char',5,0,[0,1,2,3],3,7,false);
+let rT=0;setInterval(()=>{const t=performance.now(),dt=rT?Math.min(.1,(t-rT)/1000):0;rT=t;roamK(dt);roamC(dt);},40);
 // season by Korea date (override with ?season=spring|summer|autumn|winter)
 const SEA=(()=>{const q=(location.search.match(/season=(\w+)/)||[])[1];if(['spring','summer','autumn','winter'].includes(q))return q;
  const m=+new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',month:'numeric'}).format(new Date());return m>=3&&m<=5?'spring':m<=8&&m>=6?'summer':m>=9&&m<=11?'autumn':'winter';})();
