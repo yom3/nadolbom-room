@@ -69,9 +69,15 @@ h2{margin:6px 12px 8px;font-size:18px}
 .list em{font-style:normal;font-size:13px;color:#7a8fb0;margin-left:auto;white-space:nowrap}
 .dot{width:12px;height:12px;border-radius:50%;flex:none}
 .note{margin:0 12px 14px;font-size:13px;color:#6b84a8}
+.embed body,body.embed{padding:0;background:#fff}
+body.embed .win{border:0;max-width:none}
+body.embed .count,body.embed h1,body.embed .sub,body.embed h2,body.embed .list,body.embed .note{display:none}
+body.embed .tools{margin:6px 8px}
+body.embed .room{margin:0 8px 6px}
 </style>
 </head>
 <body>
+<script>try{if(window.self!==window.top)document.body.classList.add('embed')}catch(e){document.body.classList.add('embed')}</script>
 <div class="win" id="win">
  <div class="bar"><span>my room</span><span><i style="background:#ff9aa2"></i><i style="background:#ffd27a"></i><i style="background:#9ad1a8"></i></span></div>
  <div class="count"><span>TODAY 12 | TOTAL 2026</span><span id="kst">한국 시간</span></div>
