@@ -302,7 +302,7 @@ document.getElementById('flipBtn').addEventListener('click',()=>tweak((s,o)=>s.f
 
 
 document.getElementById('poseBtn').addEventListener('click',()=>{if(sel&&POSE[sel])act(O.find(o=>o[0]===sel),0,0);});
-document.getElementById('saveBtn').addEventListener('click',()=>{save();now.textContent='지금 배치를 저장했어요. 「움직이는 배경화면」 주소에도 이 배치가 담겨요.';});
+document.getElementById('saveBtn').addEventListener('click',()=>{save();if(edit)modeBtn.click();document.getElementById('bpanel').classList.remove('open');room.querySelector('.bath').classList.remove('on');now.textContent='저장했어요! 이제 물건을 누르면 사이트로 연결돼요.';});
 document.getElementById('resetBtn').addEventListener('click',()=>{state=fresh();save();all();bathApply();if(sel)pick(O.find(o=>o[0]===sel));});
 
 room.addEventListener('pointerdown',e=>{const o=find(e);if(!o)return;const t=el(o[0]);drag={o,sx:e.clientX,sy:e.clientY,x:t.offsetLeft,y:t.offsetTop,moved:false};if(edit){t.setPointerCapture(e.pointerId);pick(o);t.classList.add('dragging');}});
