@@ -296,7 +296,7 @@ const BC=[['하늘',null],['민트',-40],['연두',-90],['노랑',-150],['분홍
 const bflt=v=>v===null||v===undefined?'none':v==='g'?'grayscale(1)':`hue-rotate(${v}deg)`;
 const bathApply=()=>{const b=state.bath||{};const sc=b.s||1,ts=b.t||26;
  document.getElementById('bWall').style.filter=bflt(b.w);document.getElementById('bTile').style.filter=bflt(b.f);
- document.getElementById('bAll').setAttribute('transform',`translate(${(b.dx||0)*16} ${(b.dy||0)*9}) translate(129 752) scale(${sc}) translate(-129 -752) translate(336 752) skewY(${b.r||0}) scale(${b.f?-1:1} 1) translate(-336 -752)`);
+ document.getElementById('bAll').setAttribute('transform',`translate(${(b.dx||0)*16} ${(b.dy||0)*9}) translate(129 752) scale(${sc}) translate(-129 -752) translate(336 752) skewY(${b.r||0}) scale(${b.fl?-1:1} 1) translate(-336 -752)`);
  {const v=b.v||1,k2=-71/223;document.getElementById('bBack').setAttribute('transform',`matrix(1 ${((1-v)*k2).toFixed(4)} 0 ${v} 0 ${((1-v)*(691-k2*129)).toFixed(2)})`);}
  {const v=b.v||1,k=61/192;document.getElementById('bPart').setAttribute('transform',`matrix(1 ${((1-v)*k).toFixed(4)} 0 ${v} 0 ${((1-v)*(620-k*352)).toFixed(2)})`);}
  const pt=document.getElementById('tile');pt.setAttribute('width',ts);pt.setAttribute('height',ts);pt.querySelector('rect').setAttribute('width',ts);pt.querySelector('rect').setAttribute('height',ts);pt.querySelector('path').setAttribute('d',`M${ts} 0V${ts}H0`);
@@ -360,7 +360,7 @@ document.getElementById('taller').addEventListener('click',()=>stretch(.1));docu
 document.getElementById('smaller').addEventListener('click',()=>resize(.9));
 document.getElementById('bigger').addEventListener('click',()=>resize(1.1));
 document.getElementById('front').addEventListener('click',()=>{if(!sel||sel==='bath')return;S(sel).z=2000+Object.values(state).filter(v=>v.z).length;save();apply(O.find(o=>o[0]===sel));});
-const tweak=f=>{if(!sel)return;if(sel==='bath'){const b=state.bath||(state.bath={});f(b,[0,0,0,0,0,[0,0,0],false]);save();bathApply();return;}const o=O.find(o=>o[0]===sel);f(S(sel),o);save();apply(o);};
+const tweak=f=>{if(!sel)return;if(sel==='bath'){const b=state.bath||(state.bath={});const t={f:!!b.fl,r:b.r||0};f(t,[0,0,0,0,0,[0,0,0],false]);b.fl=t.f;b.r=t.r;save();bathApply();return;}const o=O.find(o=>o[0]===sel);f(S(sel),o);save();apply(o);};
 document.getElementById('flipBtn').addEventListener('click',()=>tweak((s,o)=>s.f=!(s.f??o[6])));
 document.getElementById('rotL').addEventListener('click',()=>tweak(s=>s.r=Math.max(-45,(s.r||0)-5)));document.getElementById('rotR').addEventListener('click',()=>tweak(s=>s.r=Math.min(45,(s.r||0)+5)));
 
