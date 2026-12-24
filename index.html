@@ -21,9 +21,10 @@ h1{margin:14px 12px 2px;font-size:clamp(26px,5vw,40px);line-height:1.1;color:#3b
 .tools button[aria-pressed=true]{background:#ff8fab;border-color:#ff8fab;color:#fff}
 .now{flex:1 1 280px;padding:8px 12px;border:2px solid var(--line);min-height:44px;display:flex;gap:8px;align-items:center}
 .now b{color:#d14d7a}
-.room{position:relative;margin:0 12px 10px;border-radius:6px;overflow:hidden;aspect-ratio:16/9;background:url(room_cut.png) center/100% 100% no-repeat,url(bushes.svg) center bottom/100% 100% no-repeat,url(sky.svg) center/cover no-repeat,#0a1430;touch-action:none;user-select:none}
+.room{position:relative;margin:0 12px 10px;border-radius:6px;overflow:hidden;aspect-ratio:16/9;background:url(sky.svg) center/cover no-repeat,#0a1430;touch-action:none;user-select:none}
 .obj{position:absolute;display:block;cursor:pointer;transform-origin:50% 92%;--sx:1;--rot:0deg;transform:scaleX(var(--sx)) rotate(var(--rot))}
 .bath{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.season{font-size:13px;color:#7a8fb0}
 .obj img,.obj svg{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none}
 .obj .layer{position:absolute;inset:0}
 .obj[data-id=rug]{pointer-events:none}
@@ -83,13 +84,28 @@ body.embed .room{margin:0 8px 6px}
 .steam{position:absolute;width:9%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.85);opacity:0;animation:steam 2.4s ease-out infinite;pointer-events:none}
 @keyframes steam{0%{opacity:0;transform:translateY(0) scale(.5)}25%{opacity:.9}100%{opacity:0;transform:translateY(-160%) scale(1.4)}}
 @media(prefers-reduced-motion:reduce){.obj[data-id=char] img,.obj[data-id=cloud] img,.steam{animation:none}}
-body.full{padding:0;margin:0;height:100vh;overflow:hidden;background:url(bushes.svg) center bottom/100% 100% no-repeat,url(sky.svg) center/cover no-repeat,#0a1430}
+body.full{padding:0;margin:0;height:100vh;overflow:hidden;background:url(sky.svg) center/cover no-repeat,#0a1430}
 body.full .win{border:0;background:transparent;max-width:none;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
 body.full .bar,body.full .count,body.full h1,body.full .sub,body.full h2,body.full .list,body.full .note{display:none}
 body.full .tools{position:fixed;top:10px;left:10px;margin:0;z-index:5}
 body.full .tools .now{background:#fffe;border-radius:12px}
-body.full .room{width:min(100vw,177.78vh);margin:0;background:url(room_cut.png) center/100% 100% no-repeat;border-radius:0}
+body.full .room{width:min(100vw,177.78vh);margin:0;background:none;border-radius:0}
 body.full .panel{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);background:#fff;margin:0;z-index:5}
+.garden,.shell,.fx{position:absolute;inset:0;pointer-events:none}
+.garden{background:url(garden.png) center/100% 100% no-repeat;z-index:0}
+.shell{background:url(room_cut.png) center/100% 100% no-repeat;z-index:1}
+.fx{z-index:997;overflow:hidden}
+.room[data-season=spring] .garden{filter:hue-rotate(-18deg) saturate(1.15) brightness(1.08)}
+.room[data-season=autumn] .garden{filter:hue-rotate(-62deg) saturate(1.35) brightness(1.02)}
+.room[data-season=winter] .garden{filter:saturate(.25) brightness(1.45) contrast(.9)}
+.fx i{position:absolute;top:-6%;display:block;animation:drift linear infinite}
+.room[data-season=spring] .fx i{width:1.1%;aspect-ratio:1.4;background:#ffc4d8;border-radius:60% 0 60% 0;opacity:.9}
+.room[data-season=autumn] .fx i{width:1.2%;aspect-ratio:1;background:#e8853a;border-radius:0 70% 0 70%;opacity:.9}
+.room[data-season=winter] .fx i{width:.8%;aspect-ratio:1;background:#fff;border-radius:50%;opacity:.95}
+.room[data-season=summer] .fx i{width:.6%;aspect-ratio:1;background:#fff39a;border-radius:50%;box-shadow:0 0 8px 3px #fff39a88;top:auto;animation:fly ease-in-out infinite alternate}
+@keyframes drift{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(6vw,115vh) rotate(540deg)}}
+@keyframes fly{0%{transform:translate(0,0);opacity:.2}50%{opacity:1}100%{transform:translate(3vw,-6vh);opacity:.3}}
+@media(prefers-reduced-motion:reduce){.fx{display:none}}
 </style>
 </head>
 <body>
@@ -180,7 +196,7 @@ const POSE={char:['st/char1.png','st/char2.png','st/char3.png','st/char4.png'],k
 const PMSG={char:['안녕! 반가워요','책 읽는 중이에요','기지개 쭈욱~','따뜻한 차 한잔'],kitten:['야옹?','쿨쿨 자는 중','털실 놀이!','기지개 쭈욱~']};
 const inner=o=>POSE[o[0]]?`<img class="pose" src="${POSE[o[0]][(state[o[0]]&&state[o[0]].p)||0]}" alt="">`:o[1]==='clock'?CLOCK:o[1]==='bed'?`<img src="st/bed_base.png" alt=""><img class="layer blanket" src="st/bed_blanket.png" alt="">`:`<img src="st/${o[1]}.png" alt="">`+(o[1]==='kitchen'?[0,.8,1.6].map((d,i)=>`<i class="steam" style="left:${18+i*5}%;top:2%;animation-delay:${d}s"></i>`).join(''):'')+(o[1]==='window'?`<div class="glass"></div><div class="wx"><i class="sun"></i>${Array.from({length:14},(_,i)=>`<i class="drop" style="left:${(i*7.3)%100}%;animation-delay:${(i*.13)%.8}s"></i>`).join('')}${Array.from({length:12},(_,i)=>`<i class="flake" style="left:${(i*8.7+3)%100}%;animation-delay:${(i*.41)%3.2}s"></i>`).join('')}</div>`:'');
 const WALL=['window','aircon','firstaid','frame','clock','mirror','cloud','rug'];
-room.innerHTML=`<svg class="bath" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="tile" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="skewY(-18) skewX(0)"><rect width="26" height="26" fill="#e6f4fb"/><path d="M26 0V26H0" fill="none" stroke="#b9dcef" stroke-width="2"/></pattern></defs><polygon points="129,691 352,620 544,681 321,752" fill="url(#tile)" stroke="#9cc8e3" stroke-width="2"/><polygon points="352,620 544,681 544,470 352,412" fill="#d8eef8" stroke="#9cc8e3" stroke-width="2"/><polygon points="352,412 544,470 544,460 352,402" fill="#c4e3f3"/><polygon points="395,520 470,543 470,668 395,645" fill="#bfe0f1" stroke="#9cc8e3" stroke-width="2"/><circle cx="462" cy="600" r="4" fill="#7aa8c8"/></svg>`+O.map(o=>`<div class="obj${WALL.includes(o[0])?'':' floor'}" tabindex="0" role="button" data-id="${o[0]}" aria-label="${esc(o[2])}: ${esc(o[3])}">${inner(o)}</div>`).join('')
+room.innerHTML=`<div class="garden"></div><div class="shell"></div><div class="fx" id="fx"></div><svg class="bath" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="tile" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="skewY(-18) skewX(0)"><rect width="26" height="26" fill="#e6f4fb"/><path d="M26 0V26H0" fill="none" stroke="#b9dcef" stroke-width="2"/></pattern></defs><polygon points="129,691 352,620 544,681 321,752" fill="url(#tile)" stroke="#9cc8e3" stroke-width="2"/><polygon points="352,620 544,681 544,470 352,412" fill="#d8eef8" stroke="#9cc8e3" stroke-width="2"/><polygon points="352,412 544,470 544,460 352,402" fill="#c4e3f3"/><polygon points="395,520 470,543 470,668 395,645" fill="#bfe0f1" stroke="#9cc8e3" stroke-width="2"/><circle cx="462" cy="600" r="4" fill="#7aa8c8"/></svg>`+O.map(o=>`<div class="obj${WALL.includes(o[0])?'':' floor'}" tabindex="0" role="button" data-id="${o[0]}" aria-label="${esc(o[2])}: ${esc(o[3])}">${inner(o)}</div>`).join('')
  +`<span class="tip" id="tip"></span><div class="menu" id="menu" role="menu"></div>`
  +[[14,6],[30,30],[47,6],[62,18],[90,10],[6,48],[38,64],[66,58],[93,55],[24,86],[58,92],[80,82]].map((p,i)=>`<i class="sp" style="left:${p[0]}%;top:${p[1]}%;animation-delay:${(i*.37)%2.4}s"></i>`).join('');
 const el=id=>room.querySelector(`.obj[data-id="${id}"]`);
@@ -235,6 +251,13 @@ room.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const
 setInterval(()=>{if(edit||drag||document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const o=O.find(o=>o[0]==='kitten'),e=el('kitten'),s=state.kitten||{},d=o[5];
  const bx=s.x??d[0],by=s.y??d[1];const nx=Math.max(bx-6,Math.min(bx+6,parseFloat(e.style.left)+(Math.random()*6-3))),ny=Math.max(by-3,Math.min(by+3,parseFloat(e.style.top)+(Math.random()*3-1.5)));
  e.style.left=nx+'%';e.style.top=ny+'%';if(Math.random()<.5){const p=Math.floor(Math.random()*4);e.querySelector('.pose').src=POSE.kitten[p];}},6000);
+// season by Korea date (override with ?season=spring|summer|autumn|winter)
+const SEA=(()=>{const q=(location.search.match(/season=(\w+)/)||[])[1];if(['spring','summer','autumn','winter'].includes(q))return q;
+ const m=+new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',month:'numeric'}).format(new Date());return m>=3&&m<=5?'spring':m<=8&&m>=6?'summer':m>=9&&m<=11?'autumn':'winter';})();
+room.dataset.season=SEA;
+document.getElementById('fx').innerHTML=Array.from({length:26},(_,i)=>SEA==='summer'
+ ?`<i style="left:${(i*37)%100}%;bottom:${(i*13)%45+3}%;animation-duration:${3+(i%5)}s;animation-delay:${(i*.7)%5}s"></i>`
+ :`<i style="left:${(i*37)%100-8}%;animation-duration:${7+(i%6)*1.3}s;animation-delay:${-(i*1.1)}s"></i>`).join('');
 // Korea time clock
 const fmt=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit',second:'2-digit',hour12:false});
 const tick=()=>{const p=Object.fromEntries(fmt.formatToParts(new Date()).map(x=>[x.type,x.value]));const h=+p.hour%24,m=+p.minute,s=+p.second,c=el('clock');
