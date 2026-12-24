@@ -125,6 +125,7 @@ body.full .itip{position:fixed;right:14px;bottom:60px}
 .obj.dragging{transform:translateY(-6%) scale(1.06) scaleX(var(--sx)) rotate(var(--rot))!important;transition:transform .15s;z-index:3000!important;filter:drop-shadow(0 10px 6px rgba(60,40,20,.25))}
 .bsw{display:flex;gap:4px;flex-wrap:wrap}.bsw button{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #9cc8e3;cursor:pointer}.bsw button[aria-pressed=true]{box-shadow:0 0 0 2px #ff6f96}
 .bath{transform-origin:0 0}
+.rugbox svg{display:block;width:100%;height:auto}
 </style>
 </head>
 <body>
@@ -142,7 +143,7 @@ body.full .itip{position:fixed;right:14px;bottom:60px}
  </div>
  <div class="room view" id="room" role="group" aria-label="미니룸"></div>
  <div class="panel bpanel" id="bpanel"><b>화장실</b><span>벽 색</span><span id="bwSw" class="bsw"></span><span>타일 색</span><span id="btSw" class="bsw"></span><button type="button" class="t" data-b="s-">작게</button><button type="button" class="t" data-b="s+">크게</button><button type="button" class="t" data-b="t-">타일 작게</button><button type="button" class="t" data-b="t+">타일 크게</button></div>
- <div class="panel" id="panel"><b id="selName">물건을 고르세요</b><span id="swatches" style="display:flex;gap:6px;flex-wrap:wrap"></span><button type="button" class="t" id="smaller">작게</button><button type="button" class="t" id="bigger">크게</button><button type="button" class="t" id="front">앞으로</button><button type="button" class="t" id="poseBtn" hidden>포즈 바꾸기</button><button type="button" class="t" id="flipBtn">방향 돌리기</button><button type="button" class="t" id="rotL">기울기 −</button><button type="button" class="t" id="rotR">기울기 +</button></div>
+ <div class="panel" id="panel"><b id="selName">물건을 고르세요</b><span id="swatches" style="display:flex;gap:6px;flex-wrap:wrap"></span><button type="button" class="t" id="smaller">작게</button><button type="button" class="t" id="bigger">크게</button><button type="button" class="t" id="front">앞으로</button><button type="button" class="t" id="poseBtn" hidden>포즈 바꾸기</button><button type="button" class="t rugB" data-r="-" hidden>무늬 작게</button><button type="button" class="t rugB" data-r="+" hidden>무늬 크게</button><button type="button" class="t" id="flipBtn">방향 돌리기</button><button type="button" class="t" id="rotL">기울기 −</button><button type="button" class="t" id="rotR">기울기 +</button></div>
  <h2 id="list">차례 — 쪽 순서대로</h2>
  <ul class="list" id="links"></ul>
  <h2>바로 연결</h2>
@@ -175,7 +176,7 @@ const EXT={weatherN:{t:'내 위치 날씨',s:'네이버 날씨 · 지금 있는 
  miso:{t:'미소',s:'청소·집수리 예약',u:'https://miso.kr'}};
 // id, file, name, hint, action (notion key | menu list | 'list'), default [left%, top%, width%]
 const O=[
- ['rug','rug','러그','','none',[36,70,15]],
+ ['rug','rug','격자 러그','','none',[30,66,20]],
  ['window','window','창밖의 도둑','창밖에 수상한 사람이!','danger',[69,11,12]],
  ['aircon','aircon','에어컨','에어컨이 고장났어요','m:samsung,lg,soomgo',[35.5,20,9]],
  ['firstaid','firstaid','구급상자','다쳤을 때 가까운 병원·약국은?','near',[10,40,4.2]],
@@ -220,7 +221,9 @@ const room=document.getElementById('room'), now=document.getElementById('nowText
 const CLOCK=`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff8ec" stroke="#c9945a" stroke-width="7"/>${Array.from({length:12},(_,i)=>`<line x1="50" y1="9" x2="50" y2="${i%3?14:17}" stroke="#c9945a" stroke-width="${i%3?2:3.5}" transform="rotate(${i*30} 50 50)"/>`).join('')}<line class="hh" x1="50" y1="50" x2="50" y2="28" stroke="#5a3b2e" stroke-width="6" stroke-linecap="round"/><line class="mm" x1="50" y1="50" x2="50" y2="17" stroke="#5a3b2e" stroke-width="4" stroke-linecap="round"/><line class="ss" x1="50" y1="56" x2="50" y2="14" stroke="#ff5c8a" stroke-width="2" stroke-linecap="round"/><circle cx="50" cy="50" r="4" fill="#ff5c8a"/></svg>`;
 const POSE={char:['st/char1.png','st/char2.png','st/char3.png','st/char4.png'],kitten:['st/kit1.png?v=3','st/kit2.png?v=3','st/kit3.png?v=3','st/kit4.png?v=3']};
 const PMSG={char:['안녕! 반가워요','책 읽는 중이에요','기지개 쭈욱~','따뜻한 차 한잔'],kitten:['야옹?','쿨쿨 자는 중','털실 놀이!','기지개 쭈욱~']};
-const inner=o=>POSE[o[0]]?`<img class="pose" src="${POSE[o[0]][(state[o[0]]&&state[o[0]].p)||0]}" alt="">`:o[1]==='clock'?CLOCK:o[1]==='cloud'?`<img src="st/cloud.png" alt=""><img class="wcloud" src="st/cloud_white.png?v=2" alt="">`:o[1]==='bed'?`<img src="st/bed_base.png" alt=""><img class="layer blanket" src="st/bed_blanket.png" alt="">`:`<img src="st/${o[1]}.png" alt="">`+(o[1]==='kitchen'?[0,.8,1.6].map((d,i)=>`<i class="steam" style="left:${18+i*5}%;top:2%;animation-delay:${d}s"></i>`).join(''):'')+(o[1]==='window'?`<div class="glass"></div><div class="wx"><i class="sun"></i>${Array.from({length:14},(_,i)=>`<i class="drop" style="left:${(i*7.3)%100}%;animation-delay:${(i*.13)%.8}s"></i>`).join('')}${Array.from({length:12},(_,i)=>`<i class="flake" style="left:${(i*8.7+3)%100}%;animation-delay:${(i*.41)%3.2}s"></i>`).join('')}</div>`:'');
+const RUG=k=>`<svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="rugchk" width="${2*k}" height="${2*k}" patternUnits="userSpaceOnUse" patternTransform="matrix(1 .5 -1 .5 100 2)"><rect width="${2*k}" height="${2*k}" fill="#bfe0f5"/><rect width="${k}" height="${k}" fill="#8ec5ea"/><rect x="${k}" y="${k}" width="${k}" height="${k}" fill="#8ec5ea"/><path d="M0 ${k/2}H${2*k}M0 ${1.5*k}H${2*k}M${k/2} 0V${2*k}M${1.5*k} 0V${2*k}" stroke="#fff" stroke-opacity=".55" stroke-width="${Math.max(.8,k/10)}"/></pattern></defs><polygon points="100,3 197,50 100,97 3,50" fill="url(#rugchk)" stroke="#fff" stroke-width="3" stroke-dasharray="2 3"/><polygon points="100,9 185,50 100,91 15,50" fill="none" stroke="#6fb0de" stroke-width="1.4"/></svg>`;
+const rugK=()=>((state.rug&&state.rug.k)||14);
+const inner=o=>o[1]==='rug'?`<div class="rugbox">${RUG(rugK())}</div>`:POSE[o[0]]?`<img class="pose" src="${POSE[o[0]][(state[o[0]]&&state[o[0]].p)||0]}" alt="">`:o[1]==='clock'?CLOCK:o[1]==='cloud'?`<img src="st/cloud.png" alt=""><img class="wcloud" src="st/cloud_white.png?v=2" alt="">`:o[1]==='bed'?`<img src="st/bed_base.png" alt=""><img class="layer blanket" src="st/bed_blanket.png" alt="">`:`<img src="st/${o[1]}.png" alt="">`+(o[1]==='kitchen'?[0,.8,1.6].map((d,i)=>`<i class="steam" style="left:${18+i*5}%;top:2%;animation-delay:${d}s"></i>`).join(''):'')+(o[1]==='window'?`<div class="glass"></div><div class="wx"><i class="sun"></i>${Array.from({length:14},(_,i)=>`<i class="drop" style="left:${(i*7.3)%100}%;animation-delay:${(i*.13)%.8}s"></i>`).join('')}${Array.from({length:12},(_,i)=>`<i class="flake" style="left:${(i*8.7+3)%100}%;animation-delay:${(i*.41)%3.2}s"></i>`).join('')}</div>`:'');
 const WALL=['window','aircon','firstaid','frame','clock','mirror','cloud','rug'];
 room.innerHTML=`<div class="garden"></div><div class="shell"></div><div class="fx" id="fx"></div><svg class="bath" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="tile" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="skewY(-18) skewX(0)"><rect width="26" height="26" fill="#e6f4fb"/><path d="M26 0V26H0" fill="none" stroke="#b9dcef" stroke-width="2"/></pattern></defs><g id="bAll"><g id="bTile"><polygon points="129,691 352,620 544,681 321,752" fill="url(#tile)" stroke="#9cc8e3" stroke-width="2"/></g><g id="bWall"><polygon points="352,620 544,681 544,470 352,412" fill="#d8eef8" stroke="#9cc8e3" stroke-width="2"/><polygon points="352,412 544,470 544,460 352,402" fill="#c4e3f3"/><polygon points="395,520 470,543 470,668 395,645" fill="#bfe0f1" stroke="#9cc8e3" stroke-width="2"/><circle cx="462" cy="600" r="4" fill="#7aa8c8"/></g></g></svg>`+O.map(o=>`<div class="obj${WALL.includes(o[0])?'':' floor'}" tabindex="0" role="button" data-id="${o[0]}" aria-label="${esc(o[2])}: ${esc(o[3])}">${inner(o)}</div>`).join('')
  +`<span class="tip" id="tip"></span><button type="button" class="install" id="installBtn">움직이는 배경화면</button><div class="itip" id="itip" role="status"></div><div class="menu" id="menu" role="menu"></div>`
@@ -273,8 +276,8 @@ document.getElementById('bpanel').addEventListener('click',e=>{const t=e.target.
 let edit=false, sel=null, drag=null;
 const modeBtn=document.getElementById('modeBtn'), win=document.getElementById('win');
 modeBtn.addEventListener('click',()=>{edit=!edit;modeBtn.setAttribute('aria-pressed',edit);room.classList.toggle('edit',edit);room.classList.toggle('view',!edit);win.classList.toggle('edit-on',edit);if(!edit&&sel){el(sel).classList.remove('sel');sel=null;}now.textContent=edit?'물건을 끌어서 옮기고, 눌러서 색과 크기를 바꿔 보세요.':'나를 돌보며 사는 이 방에서 맘에 걸리는 걸 눌러봐요.';});
-const pick=o=>{document.getElementById('poseBtn').hidden=!POSE[o[0]];if(sel)el(sel).classList.remove('sel');sel=o[0];el(sel).classList.add('sel');document.getElementById('selName').textContent=o[1]==='bed'?'침대 (이불 색)':o[2];
- const src=(o[1]==='clock'||o[1]==='cloud'||POSE[o[0]])?null:o[1]==='bed'?'st/bed_blanket.png':`st/${o[1]}.png`;
+const pick=o=>{document.getElementById('poseBtn').hidden=!POSE[o[0]];document.querySelectorAll('.rugB').forEach(b=>b.hidden=o[0]!=='rug');if(sel)el(sel).classList.remove('sel');sel=o[0];el(sel).classList.add('sel');document.getElementById('selName').textContent=o[1]==='bed'?'침대 (이불 색)':o[2];
+ const src=(o[1]==='clock'||o[1]==='cloud'||POSE[o[0]])?null:o[1]==='bed'?'st/bed_blanket.png':o[1]==='rug'?'data:image/svg+xml,'+encodeURIComponent(RUG(14)):`st/${o[1]}.png`;
  document.getElementById('swatches').innerHTML=src?HUE.map((h,i)=>`<button type="button" class="sw" data-h="${i}" aria-label="${h[0]}" aria-pressed="${(S(sel).c??null)===h[1]}" title="${h[0]}"><img src="${src}" alt="" style="filter:${flt(h[1])}"></button>`).join(''):(POSE[o[0]]?'<span>고양이는 포즈만 바꿀 수 있어요</span>':'<span>이 물건은 색을 바꿀 수 없어요</span>');};
 document.getElementById('swatches').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b||!sel)return;S(sel).c=HUE[+b.dataset.h][1];save();apply(O.find(o=>o[0]===sel));pick(O.find(o=>o[0]===sel));});
 const resize=f=>{if(!sel)return;const o=O.find(o=>o[0]===sel),s=S(sel);s.w=Math.max(2,Math.min(40,(s.w??o[5][2])*f));save();apply(o);};
@@ -285,6 +288,7 @@ const tweak=f=>{if(!sel)return;const o=O.find(o=>o[0]===sel);f(S(sel),o);save();
 document.getElementById('flipBtn').addEventListener('click',()=>tweak((s,o)=>s.f=!(s.f??o[6])));
 document.getElementById('rotL').addEventListener('click',()=>tweak(s=>s.r=Math.max(-30,(s.r||0)-3)));
 document.getElementById('rotR').addEventListener('click',()=>tweak(s=>s.r=Math.min(30,(s.r||0)+3)));
+document.querySelectorAll('.rugB').forEach(b=>b.addEventListener('click',()=>{const r=S('rug');r.k=Math.max(6,Math.min(30,rugK()+(b.dataset.r==='+'?3:-3)));save();el('rug').querySelector('.rugbox').innerHTML=RUG(r.k);}));
 document.getElementById('poseBtn').addEventListener('click',()=>{if(sel&&POSE[sel])act(O.find(o=>o[0]===sel),0,0);});
 document.getElementById('saveBtn').addEventListener('click',()=>{save();now.textContent='지금 배치를 저장했어요. 「움직이는 배경화면」 주소에도 이 배치가 담겨요.';});
 document.getElementById('resetBtn').addEventListener('click',()=>{state={};save();all();bathApply();if(sel)pick(O.find(o=>o[0]===sel));});
