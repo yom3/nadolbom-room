@@ -27,7 +27,7 @@ h1{margin:14px 12px 2px;font-size:clamp(26px,5vw,40px);line-height:1.1;color:#3b
 .season{font-size:13px;color:#7a8fb0}
 .obj img,.obj svg{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none}
 .obj .layer{position:absolute;inset:0}
-.obj[data-id=rug]{pointer-events:none}
+
 .obj.floor::before{content:none}
 .obj[data-id=cloud] .wcloud{position:absolute;left:0;top:0;width:100%;transition:opacity .35s}
 .obj[data-id=cloud]>img:first-child{opacity:0;transition:opacity .35s}
@@ -55,7 +55,7 @@ h1{margin:14px 12px 2px;font-size:clamp(26px,5vw,40px);line-height:1.1;color:#3b
 .sp::after{background:#ffe38a;transform:scale(.45)}
 @keyframes tw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
 @media(prefers-reduced-motion:reduce){.sp,.wx i,.view .obj:hover{animation:none}}
-.menu{position:absolute;z-index:1000;max-height:80%;overflow:auto;background:#fff;border:2px solid var(--pink);border-radius:12px;padding:8px;display:none;gap:6px;flex-direction:column;min-width:210px;box-shadow:0 4px 0 rgba(122,156,198,.4)}
+.menu{position:absolute;z-index:9000;max-height:80%;overflow:auto;background:#fff;border:2px solid var(--pink);border-radius:12px;padding:8px;display:none;gap:6px;flex-direction:column;min-width:210px;box-shadow:0 4px 0 rgba(122,156,198,.4)}
 .menu.open{display:flex}
 .menu a{display:block;padding:8px 10px;border-radius:8px;background:#f4f9ff;color:var(--ink);text-decoration:none;font-weight:700}
 .menu a:hover,.menu a:focus-visible{background:#fff0f5;outline:none}
@@ -114,18 +114,20 @@ body.full .panel{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);
 @keyframes drift{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(6vw,115vh) rotate(540deg)}}
 @keyframes fly{0%{transform:translate(0,0);opacity:.2}50%{opacity:1}100%{transform:translate(3vw,-6vh);opacity:.3}}
 @media(prefers-reduced-motion:reduce){.fx{display:none}}
-.install{position:absolute;right:1.2%;bottom:2%;z-index:999;font:inherit;font-size:13px;font-weight:700;min-height:36px;padding:0 14px;border:2px solid #fff;border-radius:999px;background:#ff8fab;color:#fff;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.install{position:absolute;right:1.2%;bottom:2%;z-index:8000;font:inherit;font-size:13px;font-weight:700;min-height:36px;padding:0 14px;border:2px solid #fff;border-radius:999px;background:#ff8fab;color:#fff;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.15)}
 .install:hover,.install:focus-visible{background:#ff6f96;outline:none}
 body.full .install{position:fixed;right:14px;bottom:14px}
 body.wp .install,body.wp .itip{display:none!important}
 .itip h4{margin:0 0 6px;font-size:14px}.itip ol{margin:4px 0 8px;padding-left:18px}.itip li{margin:2px 0}.itip .tabs{display:flex;gap:4px;margin-bottom:6px}.itip .tabs button,.itip .cp{font:inherit;font-size:12px;font-weight:700;border:1.5px solid #ff8fab;background:#fff;color:#d8577a;border-radius:999px;padding:3px 10px;cursor:pointer}.itip .tabs button[aria-pressed=true],.itip .cp{background:#ff8fab;color:#fff}.itip code{display:block;background:#fff3f6;border-radius:6px;padding:4px 6px;font-size:11px;word-break:break-all;margin:4px 0}.itip .x{position:absolute;right:6px;top:4px;border:0;background:none;font-size:16px;cursor:pointer;color:#999}.itip small{color:#7a8aa6}
-.itip{position:absolute;right:1.2%;bottom:calc(2% + 44px);z-index:1000;max-width:300px;max-height:80%;overflow:auto;background:#fff;color:#2f4f7f;border:2px solid #ff8fab;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;display:none}
+.itip{position:absolute;right:1.2%;bottom:calc(2% + 44px);z-index:8000;max-width:300px;max-height:80%;overflow:auto;background:#fff;color:#2f4f7f;border:2px solid #ff8fab;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;display:none}
 .itip.open{display:block}
 body.full .itip{position:fixed;right:14px;bottom:60px}
 .obj.dragging{transform:translateY(-6%) scale(1.06) scaleX(var(--sx)) scaleY(var(--sy)) rotate(var(--rot))!important;transition:transform .15s;z-index:3000!important;filter:drop-shadow(0 10px 6px rgba(60,40,20,.25))}
 .bsw{display:flex;gap:4px;flex-wrap:wrap}.bsw button{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #9cc8e3;cursor:pointer}.bsw button[aria-pressed=true]{box-shadow:0 0 0 2px #ff6f96}
 .bath{transform-origin:0 0}
 .rugbox svg{display:block;width:100%;height:auto}
+.obj[data-id=petbag] svg{display:block;width:100%;height:auto}
+.room.view .obj[data-id=rug]{pointer-events:none}
 </style>
 </head>
 <body>
@@ -133,8 +135,8 @@ body.full .itip{position:fixed;right:14px;bottom:60px}
 <div class="win" id="win">
  <div class="bar"><span>my room</span><span><i style="background:#ff9aa2"></i><i style="background:#ffd27a"></i><i style="background:#9ad1a8"></i></span></div>
  <div class="count"><span>TODAY 12 | TOTAL 2026</span><span id="kst">한국 시간</span></div>
- <h1>나 돌봄 다이어리</h1>
- <p class="sub">Me, Myself &amp; Me ~♡ 나를 돌보며 사는 이 방에서 맘에 걸리는 걸 눌러봐요.</p>
+ <h1>Me, Myself &amp; I</h1>
+ <p class="sub">~♡ 나를 돌보며 사는 이 방에서 맘에 걸리는 걸 눌러봐요.</p>
  <div class="tools">
   <button type="button" id="modeBtn" aria-pressed="false">꾸미기 모드</button>
   <button type="button" id="saveBtn">지금 배치 저장</button>
@@ -176,35 +178,37 @@ const EXT={weatherN:{t:'내 위치 날씨',s:'네이버 날씨 · 지금 있는 
  miso:{t:'미소',s:'청소·집수리 예약',u:'https://miso.kr'}};
 // id, file, name, hint, action (notion key | menu list | 'list'), default [left%, top%, width%]
 const O=[
- ['rug','rug','러그','','none',[36,70,15]],
- ['window','window','창밖의 도둑','창밖에 수상한 사람이!','danger',[69,11,12]],
- ['aircon','aircon','에어컨','에어컨이 고장났어요','m:samsung,lg,soomgo',[35.5,20,9]],
- ['firstaid','firstaid','구급상자','다쳤을 때 가까운 병원·약국은?','near',[10,40,4.2]],
- ['frame','frame','집 액자','전세·이사·청약이 궁금해요','home',[52.5,15,5]],
- ['clock','clock','한국 시계','지금 한국 시간','list',[46,23,3.4]],
- ['mirror','mirror','거울과 약','이 약, 이 화장품 괜찮을까?','skin',[15,44,4.4]],
- ['sink','sink','세면대','피부·약이 궁금해요','skin',[15.5,57,4.6]],
- ['toilet','toilet','변기','막히거나 물이 새요','m:soomgo,miso',[9.5,63,4.6]],
- ['washer','washer','세탁기','빨래가 밀렸어요','house',[24.5,58,5]],
- ['fridge','fridge','냉장고','오늘 뭐 먹지?','meal',[51,37,6.3]],
- ['kitchen','kitchen','조리대','오늘 뭐 해 먹지?','meal',[57,42,10]],
- ['recycle','recycle','분리수거함','쓰레기 정리가 막막해요','house',[64,58,6.5]],
- ['shelf','shelf','책장 위 저울','억울한 일을 당했어요','right',[46.5,40,4.5]],
- ['bed','bed','침대','푹 쉬고 싶어요','mind',[33.5,41,14.5]],
- ['laundry','laundry','빨래 바구니','빨래랑 쓰레기가 쌓였어요','house',[33,68,5.5]],
- ['desk','desk','책상','열이 나고 아파요','body',[70,48,6.5]],
- ['laptop','laptop','노트북','민원·서류를 처리해야 해요','right',[78,58,5.5]],
- ['phone','phone','전화기','급하게 전화할 곳이 필요해요','danger',[73,64,4.5]],
- ['door','door','현관문','밖으로 나가기 (노션으로)','exit',[85,55.5,7]],
- ['mailbox','mailbox','우편함','고지서가 왔어요','m:ins,money',[82,50,3.8]],
- ['umbrella','umbrella','우산','보험·구독 정리 / 오늘 날씨','m:ins,weatherN,weatherK',[90,60,2.8]],
- ['piggy','piggy','돼지 저금통','돈이 급하거나 관리하고 싶어요','money',[66,72,4.6]],
- ['sofa','sofa','소파','마음이 지쳤어요','mind',[52,63,10]],
- ['mat','mat','운동 매트','몸 좀 움직여 볼까?','move',[56,80,13]],
- ['scale','scale','체중계','운동을 시작해 볼까?','move',[28,82,5]],
- ['cloud','cloud','마음 구름','마음에 비가 와요','mind',[41,30,4]],
- ['char','char','치즈냥이','눌러서 포즈 바꾸기','pose',[41,56,6.5]],
- ['kitten','kitten','아기 냥이','눌러서 포즈 바꾸기','pose',[48,74,4]]
+ ['rug','rug','러그','','none',[38,67,16]],
+ ['window','window','창밖의 도둑','창밖에 수상한 사람이!','danger',[63,9,12]],
+ ['aircon','aircon','에어컨','에어컨이 고장났어요','m:samsung,lg,soomgo',[35.5,13,9]],
+ ['firstaid','firstaid','구급상자','다쳤을 때 가까운 병원·약국은?','near',[29,37,3.6]],
+ ['frame','frame','집 액자','전세·이사·청약이 궁금해요','home',[45.5,25,4.6]],
+ ['clock','clock','한국 시계','지금 한국 시간','list',[56,19,3.6]],
+ ['mirror','mirror','거울과 약','이 약, 이 화장품 괜찮을까?','skin',[16.5,49,4.2]],
+ ['sink','sink','세면대','피부·약이 궁금해요','skin',[16.5,58,4.6]],
+ ['toilet','toilet','변기','막히거나 물이 새요','m:soomgo,miso',[10.5,62,4.6]],
+ ['washer','washer','세탁기','빨래가 밀렸어요','house',[23.5,64,5]],
+ ['fridge','fridge','냉장고','오늘 뭐 먹지?','meal',[73.5,40,6.3]],
+ ['kitchen','kitchen','조리대','오늘 뭐 해 먹지?','meal',[62.5,40,10]],
+ ['recycle','recycle','분리수거함','쓰레기 정리가 막막해요','house',[69.5,69,6.5]],
+ ['shelf','shelf','책장 위 저울','억울한 일을 당했어요','right',[57.5,36,4.5]],
+ ['bed','bed','침대','푹 쉬고 싶어요','mind',[35,42,14.5]],
+ ['laundry','laundry','빨래 바구니','빨래랑 쓰레기가 쌓였어요','house',[35.5,77,4.4]],
+ ['desk','desk','책상','열이 나고 아파요','body',[50.3,40,6.3]],
+ ['laptop','laptop','노트북','민원·서류를 처리해야 해요','right',[57,75,5]],
+ ['phone','phone','전화기','급하게 전화할 곳이 필요해요','danger',[61.5,64,4.2]],
+ ['door','door2','현관문','밖으로 나가기 (노션으로)','exit',[85.5,47,6]],
+ ['shoes','shoes','신발장','나가기 전에 오늘 날씨는?','m:weatherN,weatherK',[79.5,67,4.6]],
+ ['mailbox','mailbox','우편함','고지서가 왔어요','m:ins,money',[83,72,3]],
+ ['umbrella','umbrella','우산','보험·구독 정리 / 오늘 날씨','m:ins,weatherN,weatherK',[91,62,2.6]],
+ ['piggy','piggy','돼지 저금통','돈이 급하거나 관리하고 싶어요','money',[63.5,80,4.2]],
+ ['sofa','sofa','소파','마음이 지쳤어요','mind',[50,62,10]],
+ ['mat','mat','운동 매트','몸 좀 움직여 볼까?','move',[48,82,12]],
+ ['scale','scale','체중계','운동을 시작해 볼까?','move',[40,86,4.4]],
+ ['petbag','petbag','페트병 봉투','분리배출 어떻게 하지?','house',[77,75,3]],
+ ['cloud','cloud','마음 구름','마음에 비가 와요','mind',[41,22,4]],
+ ['char','char','치즈냥이','눌러서 포즈 바꾸기','pose',[43,56,6.5]],
+ ['kitten','kitten','아기 냥이','눌러서 포즈 바꾸기','pose',[47,74,4]]
 ];
 const SITES={"window": [["112 경찰 신고", "tel:112", "위급할 때 바로 전화"], ["182 경찰 민원 상담", "tel:182", "사이버·불법촬영"], ["1366 여성긴급전화", "tel:1366", "폭력 피해 24시간"], ["안전디딤돌", "https://www.mois.go.kr/frt/sub/a06/b11/safetyStep/screen.do", "재난·안전 정보"], ["서울안심이 (안드로이드)", "https://play.google.com/store/apps/details?id=kr.go.seoul.ansimi.woman", "안심 귀가 앱"], ["서울안심이 (아이폰)", "https://apps.apple.com/kr/app/id1204100862", "안심 귀가 앱"]], "phone": [["112 경찰", "tel:112", "긴급 신고"], ["119 소방·구급", "tel:119", "화재·응급"], ["110 정부 민원 안내", "tel:110", "어디 물어볼지 모를 때"], ["1366 여성긴급전화", "tel:1366", "폭력 피해"], ["1332 금융감독원", "tel:1332", "보이스피싱·금융 피해"], ["132 대한법률구조공단", "tel:132", "무료 법률 상담"], ["1372 소비자 상담", "tel:1372", "환불·피해"], ["1577-0199 정신건강 상담", "tel:15770199", "마음 위기"], ["109 자살예방 상담", "tel:109", "24시간"]], "firstaid": [["응급의료포털", "https://www.e-gen.or.kr/", "가까운 응급실·병원"], ["휴일지킴이약국", "https://www.pharm114.or.kr/", "문 연 약국 찾기"], ["119 구급", "tel:119", "응급 상황"]], "frame": [["청약홈", "https://www.applyhome.co.kr/", "아파트 청약"], ["마이홈", "https://www.myhome.go.kr/", "공공임대·주거지원"], ["인터넷등기소", "https://www.iros.go.kr/", "등기부등본 확인"], ["안심전세", "https://www.khug.or.kr/jeonse/index.jsp", "전세 사기 예방"], ["실거래가 공개시스템", "https://rt.molit.go.kr/", "집값 확인"]], "mirror": [["화해", "https://www.hwahae.co.kr/", "화장품 성분"], ["의약품안전나라", "https://nedrug.mfds.go.kr/", "약 정보 검색"], ["약학정보원", "https://www.health.kr/", "약 이름·사진 찾기"]], "sink": [["화해", "https://www.hwahae.co.kr/", "화장품 성분"], ["의약품안전나라", "https://nedrug.mfds.go.kr/", "약 정보 검색"], ["약학정보원", "https://www.health.kr/", "약 이름·사진 찾기"]], "toilet": [["숨고", "https://soomgo.com", "막힘·누수 수리 기사"], ["미소", "https://miso.kr/", "청소·집수리 예약"], ["청소연구소", "https://www.cleaninglab.co.kr/", "청소 도우미"]], "washer": [["내 주변 빨래방", "https://map.naver.com/p/search/%EB%B9%A8%EB%9E%98%EB%B0%A9", "네이버 지도 · 지금 위치 기준"], ["내 주변 세탁소", "https://map.naver.com/p/search/%EC%84%B8%ED%83%81%EC%86%8C", "네이버 지도 · 지금 위치 기준"], ["런드리고", "https://www.laundrygo.com/", "수거·배달 세탁"], ["세탁특공대", "https://www.getwashswat.com/", "수거·배달 세탁"]], "laundry": [["런드리고", "https://www.laundrygo.com/", "수거·배달 세탁"], ["세탁특공대", "https://www.getwashswat.com/", "수거·배달 세탁"], ["리클", "https://www.recl.co.kr/", "헌 옷 수거"]], "fridge": [["만개의 레시피", "https://www.10000recipe.com/", "냉장고 재료로 요리"], ["식품안전나라", "https://www.foodsafetykorea.go.kr/", "식품 안전 정보"], ["식품영양성분 자료", "https://various.foodsafetykorea.go.kr/nutrient/", "칼로리·영양"]], "kitchen": [["만개의 레시피", "https://www.10000recipe.com/", "오늘의 레시피"], ["농사로", "https://www.nongsaro.go.kr/", "제철 농산물"], ["식품안전나라", "https://www.foodsafetykorea.go.kr/", "식품 안전 정보"]], "recycle": [["내손안의 분리배출 (안드로이드)", "https://play.google.com/store/apps/details?id=kr.or.kprc.recycle", "분리배출 방법"], ["내손안의 분리배출 (아이폰)", "https://apps.apple.com/kr/app/id1398692975", "분리배출 방법"], ["빼기 (안드로이드)", "https://play.google.com/store/apps/details?id=com.beggi.co.kr", "대형 폐기물 신고"], ["빼기 (아이폰)", "https://apps.apple.com/kr/app/id1439557158", "대형 폐기물 신고"], ["아름다운가게", "https://www.beautifulstore.org/", "물건 기부"]], "shelf": [["대한법률구조공단", "https://www.klac.or.kr/", "무료 법률 상담 · 132"], ["사이버범죄 신고", "https://ecrm.police.go.kr/", "사기·해킹 피해"], ["소비자상담센터", "https://www.ccn.go.kr/", "환불·피해 상담 · 1372"]], "bed": [["마보", "https://www.mabopractice.com/", "명상·잠들기"], ["트로스트", "https://trost.co.kr/", "마음 상담"], ["국가정신건강정보포털", "https://www.mentalhealth.go.kr/", "마음 건강 정보"]], "desk": [["건강iN (국민건강보험)", "https://www.nhis.or.kr/", "건강검진·병원비"], ["똑닥", "https://ddocdoc.com/", "병원 예약·접수"], ["국가건강검진 1577-1000", "tel:15771000", "검진 문의"]], "laptop": [["정부24", "https://www.gov.kr/", "민원·서류 발급"], ["복지로", "https://www.bokjiro.go.kr/", "복지 서비스 찾기 · 129"], ["고용24", "https://www.work24.go.kr/", "일자리·실업급여 · 1350"], ["온통청년", "https://www.youthcenter.go.kr/", "청년 정책"], ["케이무크", "https://www.kmooc.kr/", "무료 대학 강의"]], "mailbox": [["홈택스", "https://www.hometax.go.kr/", "세금·연말정산"], ["어카운트인포", "https://www.payinfo.or.kr/", "잠든 계좌·자동이체"], ["내보험찾아줌", "https://cont.insure.or.kr/", "내 보험 한눈에"], ["보험다모아", "https://www.e-insmarket.or.kr/", "보험 비교"], ["스마트초이스", "https://www.smartchoice.or.kr/", "통신비 비교"]], "umbrella": [["내 위치 날씨", "https://search.naver.com/search.naver?query=%EB%82%A0%EC%94%A8", "네이버 날씨 · 지금 있는 곳"], ["기상청 날씨누리", "https://www.weather.go.kr", "동네 예보"], ["내보험찾아줌", "https://cont.insure.or.kr/", "비 오는 날 대비 · 내 보험"]], "piggy": [["쿠노비", "https://counobi.com", "쿠팡 긴급 알바 · 다음날 입금"], ["서민금융진흥원", "https://www.kinfa.or.kr/", "긴급 생활 자금 · 1397"], ["보조금24", "https://www.gov.kr/", "받을 수 있는 지원금"], ["파인", "https://fine.fss.or.kr/", "금융 정보 한곳에"], ["금융교육센터", "https://www.fss.or.kr/edu", "돈 관리 공부"]], "sofa": [["트로스트", "https://trost.co.kr/", "마음 상담 앱"], ["마보", "https://www.mabopractice.com/", "명상"], ["정신건강복지센터 1577-0199", "tel:15770199", "마음 위기 상담"], ["국가정신건강정보포털", "https://www.mentalhealth.go.kr/", "마음 건강 정보"]], "cloud": [["109 자살예방 상담", "tel:109", "24시간"], ["1577-0199 정신건강 상담", "tel:15770199", "마음 위기"], ["트로스트", "https://trost.co.kr/", "마음 상담 앱"]], "mat": [["국민체력100", "https://nfa.kspo.or.kr/", "무료 체력 측정·운동"], ["워크온", "https://www.swallaby.com/", "걷기 챌린지"], ["나이키 런 클럽", "https://www.nike.com/nrc-app", "달리기 앱"]], "scale": [["국민체력100", "https://nfa.kspo.or.kr/", "체력 측정"], ["건강iN", "https://www.nhis.or.kr/", "건강검진 결과"]], "aircon": [["삼성전자서비스", "https://www.samsungsvc.co.kr", "삼성 가전 수리"], ["LG전자 고객지원", "https://www.lge.co.kr/support", "LG 가전 수리"], ["숨고", "https://soomgo.com", "동네 수리 기사"]]};
 const HUE=[['원래',null],['주황',150],['노랑',190],['초록',260],['민트',300],['보라',60],['분홍',110],['회색','g']];
@@ -219,11 +223,12 @@ const dec=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,'+').repla
 const wpURL=()=>'https://yom3.github.io/nadolbom-room/?mode=wallpaper'+(Object.keys(state).length?'#s='+enc(state):'');
 const room=document.getElementById('room'), now=document.getElementById('nowText');
 const CLOCK=`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff8ec" stroke="#c9945a" stroke-width="7"/>${Array.from({length:12},(_,i)=>`<line x1="50" y1="9" x2="50" y2="${i%3?14:17}" stroke="#c9945a" stroke-width="${i%3?2:3.5}" transform="rotate(${i*30} 50 50)"/>`).join('')}<line class="hh" x1="50" y1="50" x2="50" y2="28" stroke="#5a3b2e" stroke-width="6" stroke-linecap="round"/><line class="mm" x1="50" y1="50" x2="50" y2="17" stroke="#5a3b2e" stroke-width="4" stroke-linecap="round"/><line class="ss" x1="50" y1="56" x2="50" y2="14" stroke="#ff5c8a" stroke-width="2" stroke-linecap="round"/><circle cx="50" cy="50" r="4" fill="#ff5c8a"/></svg>`;
-const POSE={char:['st/char1.png','st/char2.png','st/char3.png','st/char4.png'],kitten:['st/kit1.png?v=3','st/kit2.png?v=3','st/kit3.png?v=3','st/kit4.png?v=3']};
+const POSE={char:['st/char1.png','st/char2.png','st/char3.png','st/char4.png'],kitten:['st/kit1.png?v=4','st/kit2.png?v=4','st/kit3.png?v=4','st/kit4.png?v=4']};
 const PMSG={char:['안녕! 반가워요','책 읽는 중이에요','기지개 쭈욱~','따뜻한 차 한잔'],kitten:['야옹?','쿨쿨 자는 중','털실 놀이!','기지개 쭈욱~']};
-const inner=o=>POSE[o[0]]?`<img class="pose" src="${POSE[o[0]][(state[o[0]]&&state[o[0]].p)||0]}" alt="">`:o[1]==='clock'?CLOCK:o[1]==='cloud'?`<img src="st/cloud.png" alt=""><img class="wcloud" src="st/cloud_white.png?v=2" alt="">`:o[1]==='bed'?`<img src="st/bed_base.png" alt=""><img class="layer blanket" src="st/bed_blanket.png" alt="">`:`<img src="st/${o[1]}.png" alt="">`+(o[1]==='kitchen'?[0,.8,1.6].map((d,i)=>`<i class="steam" style="left:${18+i*5}%;top:2%;animation-delay:${d}s"></i>`).join(''):'')+(o[1]==='window'?`<div class="glass"></div><div class="wx"><i class="sun"></i>${Array.from({length:14},(_,i)=>`<i class="drop" style="left:${(i*7.3)%100}%;animation-delay:${(i*.13)%.8}s"></i>`).join('')}${Array.from({length:12},(_,i)=>`<i class="flake" style="left:${(i*8.7+3)%100}%;animation-delay:${(i*.41)%3.2}s"></i>`).join('')}</div>`:'');
+const PET='<svg class="pet" viewBox="0 0 80 100" aria-hidden="true"><g><rect x="22" y="38" width="14" height="44" rx="5" fill="#bfe6fb" stroke="#7cc0e8" stroke-width="1.5" transform="rotate(-12 29 60)"/><rect x="25.5" y="30" width="7" height="8" rx="2" fill="#4fa3e0" transform="rotate(-12 29 60)"/><rect x="38" y="34" width="14" height="48" rx="5" fill="#d4f0e2" stroke="#86c9a6" stroke-width="1.5" transform="rotate(8 45 58)"/><rect x="41.5" y="26" width="7" height="8" rx="2" fill="#5bbf8b" transform="rotate(8 45 58)"/><rect x="30" y="52" width="13" height="36" rx="5" fill="#e3f4fd" stroke="#8ccbee" stroke-width="1.5"/><rect x="33" y="45" width="7" height="7" rx="2" fill="#7bb8e6"/></g><path d="M18 30 Q40 22 62 30 L68 86 Q40 98 12 86 Z" fill="#eaf7ff" fill-opacity=".45" stroke="#bcdff3" stroke-width="2"/><path d="M30 30 Q36 14 40 20 Q44 14 50 30" fill="none" stroke="#bcdff3" stroke-width="2.4" stroke-linecap="round"/><path d="M20 40 Q22 64 18 80" stroke="#fff" stroke-width="2.5" fill="none" stroke-opacity=".8" stroke-linecap="round"/></svg>';
+const inner=o=>o[1]==='petbag'?PET:POSE[o[0]]?`<img class="pose" src="${POSE[o[0]][(state[o[0]]&&state[o[0]].p)??(o[0]==='kitten'?3:0)]}" alt="">`:o[1]==='clock'?CLOCK:o[1]==='cloud'?`<img src="st/cloud.png" alt=""><img class="wcloud" src="st/cloud_white.png?v=2" alt="">`:o[1]==='bed'?`<img src="st/bed_base.png" alt=""><img class="layer blanket" src="st/bed_blanket.png" alt="">`:`<img src="st/${o[1]}.png${o[1]==='laundry'?'?v=2':''}" alt="">`+(o[1]==='kitchen'?[0,.8,1.6].map((d,i)=>`<i class="steam" style="left:${18+i*5}%;top:2%;animation-delay:${d}s"></i>`).join(''):'')+(o[1]==='window'?`<div class="glass"></div><div class="wx"><i class="sun"></i>${Array.from({length:14},(_,i)=>`<i class="drop" style="left:${(i*7.3)%100}%;animation-delay:${(i*.13)%.8}s"></i>`).join('')}${Array.from({length:12},(_,i)=>`<i class="flake" style="left:${(i*8.7+3)%100}%;animation-delay:${(i*.41)%3.2}s"></i>`).join('')}</div>`:'');
 const WALL=['window','aircon','firstaid','frame','clock','mirror','cloud','rug'];
-room.innerHTML=`<div class="garden"></div><div class="shell"></div><div class="fx" id="fx"></div><svg class="bath" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="tile" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="skewY(-18) skewX(0)"><rect width="26" height="26" fill="#e6f4fb"/><path d="M26 0V26H0" fill="none" stroke="#b9dcef" stroke-width="2"/></pattern></defs><g id="bAll"><g id="bTile"><polygon points="129,691 352,620 544,681 321,752" fill="url(#tile)" stroke="#9cc8e3" stroke-width="2"/></g><g id="bWall"><g id="bPart"><polygon points="352,620 544,681 544,470 352,412" fill="#d8eef8" stroke="#9cc8e3" stroke-width="2"/><polygon points="352,412 544,470 544,460 352,402" fill="#c4e3f3"/></g><polygon points="395,520 470,543 470,668 395,645" fill="#bfe0f1" stroke="#9cc8e3" stroke-width="2"/><circle cx="462" cy="600" r="4" fill="#7aa8c8"/></g></g></svg>`+O.map(o=>`<div class="obj${WALL.includes(o[0])?'':' floor'}" tabindex="0" role="button" data-id="${o[0]}" aria-label="${esc(o[2])}: ${esc(o[3])}">${inner(o)}</div>`).join('')
+room.innerHTML=`<div class="garden"></div><div class="shell"></div><div class="fx" id="fx"></div><svg class="bath" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="tile" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="skewY(-18) skewX(0)"><rect width="26" height="26" fill="#e6f4fb"/><path d="M26 0V26H0" fill="none" stroke="#b9dcef" stroke-width="2"/></pattern><pattern id="wtile" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="skewY(-17.7)"><rect width="22" height="22" fill="#eef8fd"/><path d="M22 0V22H0" fill="none" stroke="#c6e4f3" stroke-width="1.6"/></pattern></defs><g id="bAll"><g id="bTile"><polygon points="129,691 352,620 544,681 321,752" fill="url(#tile)" stroke="#9cc8e3" stroke-width="2"/></g><g id="bWall"><g id="bBack"><polygon points="129,691 352,620 352,412 129,483" fill="url(#wtile)" stroke="#9cc8e3" stroke-width="2"/><polygon points="129,691 352,620 352,610 129,681" fill="#b9dcef"/></g><g id="bPart"><polygon points="352,620 544,681 544,470 352,412" fill="#d8eef8" stroke="#9cc8e3" stroke-width="2"/><polygon points="352,620 544,681 544,671 352,610" fill="#b9dcef"/><polygon points="544,681 558,676 558,465 544,470" fill="#b7dbef" stroke="#9cc8e3" stroke-width="2"/><polygon points="352,412 544,470 558,465 366,407" fill="#f1f9fd" stroke="#9cc8e3" stroke-width="2"/></g><polygon points="395,520 470,543 470,668 395,645" fill="#bfe0f1" stroke="#9cc8e3" stroke-width="2"/><circle cx="462" cy="600" r="4" fill="#7aa8c8"/></g></g></svg>`+O.map(o=>`<div class="obj${WALL.includes(o[0])?'':' floor'}" tabindex="0" role="button" data-id="${o[0]}" aria-label="${esc(o[2])}: ${esc(o[3])}">${inner(o)}</div>`).join('')
  +`<span class="tip" id="tip"></span><button type="button" class="install" id="installBtn">움직이는 배경화면</button><div class="itip" id="itip" role="status"></div><div class="menu" id="menu" role="menu"></div>`
  +[[14,6],[30,30],[47,6],[62,18],[90,10],[6,48],[38,64],[66,58],[93,55],[24,86],[58,92],[80,82]].map((p,i)=>`<i class="sp" style="left:${p[0]}%;top:${p[1]}%;animation-delay:${(i*.37)%2.4}s"></i>`).join('');
 const el=id=>room.querySelector(`.obj[data-id="${id}"]`);
@@ -249,6 +254,7 @@ room.addEventListener('pointerout',e=>{if(find(e))tip.style.display='none';});
 const openMenu=(o,cx,cy)=>{const keys=o[4].slice(2).split(',');menu.innerHTML=keys.map(k=>{const v=L[k]?{t:L[k][0]+' · '+L[k][1]+'쪽',s:'노션 다이어리',u:NOTION+L[k][2]}:EXT[k];return `<a role="menuitem" href="${v.u}" target="_blank" rel="noopener">${esc(v.t)}<small>${esc(v.s)}</small></a>`;}).join('');
  menu.classList.add('open');const r=room.getBoundingClientRect(),mw=menu.offsetWidth,mh=menu.offsetHeight;
  menu.style.left=Math.max(6,Math.min(cx-r.left-mw/2,r.width-mw-6))+'px';menu.style.top=Math.max(6,Math.min(cy-r.top+10,r.height-mh-6))+'px';menu.querySelector('a').focus();};
+SITES.petbag=SITES.recycle;
 const siteMenu=(o,cx,cy)=>{const a=o[4];let items=SITES[o[0]].map(v=>`<a role="menuitem" href="${v[1]}" target="_blank" rel="noopener">${esc(v[0])}<small>${esc(v[2])}</small></a>`).join('');if(L[a])items+=`<a role="menuitem" href="${NOTION+L[a][2]}" target="_blank" rel="noopener">📖 다이어리 ${esc(L[a][0])} · ${L[a][1]}쪽<small>노션에서 전체 목록 보기</small></a>`;
  menu.innerHTML=items;menu.classList.add('open');const r=room.getBoundingClientRect(),mw=menu.offsetWidth,mh=menu.offsetHeight;
  menu.style.left=Math.max(6,Math.min(cx-r.left-mw/2,r.width-mw-6))+'px';menu.style.top=Math.max(6,Math.min(cy-r.top+10,r.height-mh-6))+'px';menu.querySelector('a').focus();};
@@ -263,6 +269,7 @@ const bflt=v=>v===null||v===undefined?'none':v==='g'?'grayscale(1)':`hue-rotate(
 const bathApply=()=>{const b=state.bath||{};const sc=b.s||1,ts=b.t||26;
  document.getElementById('bWall').style.filter=bflt(b.w);document.getElementById('bTile').style.filter=bflt(b.f);
  document.getElementById('bAll').setAttribute('transform',`translate(129 752) scale(${sc}) translate(-129 -752)`);
+ {const v=b.v||1,k2=-71/223;document.getElementById('bBack').setAttribute('transform',`matrix(1 ${((1-v)*k2).toFixed(4)} 0 ${v} 0 ${((1-v)*(691-k2*129)).toFixed(2)})`);}
  {const v=b.v||1,k=61/192;document.getElementById('bPart').setAttribute('transform',`matrix(1 ${((1-v)*k).toFixed(4)} 0 ${v} 0 ${((1-v)*(620-k*352)).toFixed(2)})`);}
  const pt=document.getElementById('tile');pt.setAttribute('width',ts);pt.setAttribute('height',ts);pt.querySelector('rect').setAttribute('width',ts);pt.querySelector('rect').setAttribute('height',ts);pt.querySelector('path').setAttribute('d',`M${ts} 0V${ts}H0`);
  [['bwSw','w'],['btSw','f']].forEach(([id,k])=>document.getElementById(id).innerHTML=BC.map((c,i)=>`<button type="button" data-k="${k}" data-i="${i}" title="${c[0]}" aria-label="${c[0]}" aria-pressed="${(b[k]??null)===c[1]}" style="background:#d8eef8;filter:${bflt(c[1])}"></button>`).join(''));};
@@ -276,7 +283,7 @@ let edit=false, sel=null, drag=null;
 const modeBtn=document.getElementById('modeBtn'), win=document.getElementById('win');
 modeBtn.addEventListener('click',()=>{edit=!edit;modeBtn.setAttribute('aria-pressed',edit);room.classList.toggle('edit',edit);room.classList.toggle('view',!edit);win.classList.toggle('edit-on',edit);if(!edit&&sel){el(sel).classList.remove('sel');sel=null;}now.textContent=edit?'물건을 끌어서 옮기고, 눌러서 색과 크기를 바꿔 보세요.':'나를 돌보며 사는 이 방에서 맘에 걸리는 걸 눌러봐요.';});
 const pick=o=>{document.getElementById('poseBtn').hidden=!POSE[o[0]];if(sel)el(sel).classList.remove('sel');sel=o[0];el(sel).classList.add('sel');document.getElementById('selName').textContent=o[1]==='bed'?'침대 (이불 색)':o[2];
- const src=(o[1]==='clock'||o[1]==='cloud'||POSE[o[0]])?null:o[1]==='bed'?'st/bed_blanket.png':`st/${o[1]}.png`;
+ const src=(o[1]==='clock'||o[1]==='cloud'||POSE[o[0]])?null:o[1]==='petbag'?'data:image/svg+xml,'+encodeURIComponent(PET.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ')):o[1]==='bed'?'st/bed_blanket.png':`st/${o[1]}.png`;
  document.getElementById('swatches').innerHTML=src?HUE.map((h,i)=>`<button type="button" class="sw" data-h="${i}" aria-label="${h[0]}" aria-pressed="${(S(sel).c??null)===h[1]}" title="${h[0]}"><img src="${src}" alt="" style="filter:${flt(h[1])}"></button>`).join(''):(POSE[o[0]]?'<span>고양이는 포즈만 바꿀 수 있어요</span>':'<span>이 물건은 색을 바꿀 수 없어요</span>');};
 document.getElementById('swatches').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b||!sel)return;S(sel).c=HUE[+b.dataset.h][1];save();apply(O.find(o=>o[0]===sel));pick(O.find(o=>o[0]===sel));});
 const resize=f=>{if(!sel)return;const o=O.find(o=>o[0]===sel),s=S(sel);s.w=Math.max(2,Math.min(40,(s.w??o[5][2])*f));save();apply(o);};
@@ -300,13 +307,16 @@ room.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;el(
 room.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const o=find(e);if(!o)return;e.preventDefault();if(edit){pick(o);return;}const t=el(o[0]).getBoundingClientRect();act(o,t.left+t.width/2,t.top+t.height/2);});
 
 // idle life: kitten wanders and changes pose by itself (not saved)
-function kitWalk(){if(!(edit||drag||document.hidden)){const o=O.find(o=>o[0]==='kitten'),e=el('kitten'),s=state.kitten||{},d=o[5];
- const bx=s.x??d[0],by=s.y??d[1],cx=parseFloat(e.style.left),cy=parseFloat(e.style.top);
- const nx=Math.max(18,Math.min(82,Math.max(bx-16,Math.min(bx+16,cx+(Math.random()*16-8))))),ny=Math.max(58,Math.min(88,Math.max(by-8,Math.min(by+8,cy+(Math.random()*8-4)))));
- const kh=e.offsetHeight/room.offsetHeight*100,fy=settle(nx,ny,parseFloat(e.style.width)||4,kh);e.style.setProperty('--sx',nx<cx?-1:1);e.classList.add('walk');e.style.left=nx+'%';e.style.top=fy+'%';
- setTimeout(()=>{e.classList.remove('walk');if(Math.random()<.6)e.querySelector('.pose').src=POSE.kitten[Math.floor(Math.random()*4)];},2200);}
- setTimeout(kitWalk,2600+Math.random()*2400);}
-setTimeout(kitWalk,1500);
+// kitten runs round and round on the floor
+let kA=0,kT=0;function kitRun(t){const dt=kT?Math.min(.05,(t-kT)/1000):0;kT=t;
+ if(!(edit||drag||document.hidden)){const o=O.find(o=>o[0]==='kitten'),e=el('kitten'),s=state.kitten||{},d=o[5];
+  kA+=dt*.7;const bx=s.x??d[0],by=s.y??d[1],w=parseFloat(e.style.width)||4,kh=e.offsetHeight/room.offsetHeight*100;
+  const nx=bx+7*Math.cos(kA),ny=settle(nx,by+3.5*Math.sin(kA),w,kh);
+  e.style.transition='none';e.style.left=nx+'%';e.style.top=ny+'%';e.style.setProperty('--sx',Math.sin(kA)>0?-1:1);e.classList.add('walk');
+  e.style.zIndex=Math.round((ny+kh)*10);}
+ else{const e=el('kitten');if(e)e.classList.remove('walk');}
+ }
+setInterval(()=>kitRun(performance.now()),40);
 // season by Korea date (override with ?season=spring|summer|autumn|winter)
 const SEA=(()=>{const q=(location.search.match(/season=(\w+)/)||[])[1];if(['spring','summer','autumn','winter'].includes(q))return q;
  const m=+new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',month:'numeric'}).format(new Date());return m>=3&&m<=5?'spring':m<=8&&m>=6?'summer':m>=9&&m<=11?'autumn':'winter';})();
