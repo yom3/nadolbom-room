@@ -125,7 +125,7 @@ body.full .itip{position:fixed;right:14px;bottom:60px}
  <div class="tools">
   <button type="button" id="modeBtn" aria-pressed="false">꾸미기 모드</button>
   <button type="button" id="resetBtn">처음 배치로</button>
-  <div class="now" aria-live="polite"><span id="nowText">치즈냥이가 기다리고 있어요. 마음에 걸리는 물건을 눌러 보세요.</span></div>
+  <div class="now" aria-live="polite"><span id="nowText">나를 돌보며 사는 이 방에서 맘에 걸리는 걸 눌러봐요.</span></div>
  </div>
  <div class="room view" id="room" role="group" aria-label="미니룸"></div>
  <div class="panel" id="panel"><b id="selName">물건을 고르세요</b><span id="swatches" style="display:flex;gap:6px;flex-wrap:wrap"></span><button type="button" class="t" id="smaller">작게</button><button type="button" class="t" id="bigger">크게</button><button type="button" class="t" id="front">앞으로</button><button type="button" class="t" id="poseBtn" hidden>포즈 바꾸기</button><button type="button" class="t" id="flipBtn">방향 돌리기</button><button type="button" class="t" id="rotL">기울기 −</button><button type="button" class="t" id="rotR">기울기 +</button></div>
@@ -236,7 +236,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.classList.remov
 // edit mode
 let edit=false, sel=null, drag=null;
 const modeBtn=document.getElementById('modeBtn'), win=document.getElementById('win');
-modeBtn.addEventListener('click',()=>{edit=!edit;modeBtn.setAttribute('aria-pressed',edit);room.classList.toggle('edit',edit);room.classList.toggle('view',!edit);win.classList.toggle('edit-on',edit);if(!edit&&sel){el(sel).classList.remove('sel');sel=null;}now.textContent=edit?'물건을 끌어서 옮기고, 눌러서 색과 크기를 바꿔 보세요.':'마음에 걸리는 물건을 눌러 보세요.';});
+modeBtn.addEventListener('click',()=>{edit=!edit;modeBtn.setAttribute('aria-pressed',edit);room.classList.toggle('edit',edit);room.classList.toggle('view',!edit);win.classList.toggle('edit-on',edit);if(!edit&&sel){el(sel).classList.remove('sel');sel=null;}now.textContent=edit?'물건을 끌어서 옮기고, 눌러서 색과 크기를 바꿔 보세요.':'나를 돌보며 사는 이 방에서 맘에 걸리는 걸 눌러봐요.';});
 const pick=o=>{document.getElementById('poseBtn').hidden=!POSE[o[0]];if(sel)el(sel).classList.remove('sel');sel=o[0];el(sel).classList.add('sel');document.getElementById('selName').textContent=o[1]==='bed'?'침대 (이불 색)':o[2];
  const src=(o[1]==='clock'||POSE[o[0]])?null:o[1]==='bed'?'st/bed_blanket.png':`st/${o[1]}.png`;
  document.getElementById('swatches').innerHTML=src?HUE.map((h,i)=>`<button type="button" class="sw" data-h="${i}" aria-label="${h[0]}" aria-pressed="${(S(sel).c??null)===h[1]}" title="${h[0]}"><img src="${src}" alt="" style="filter:${flt(h[1])}"></button>`).join(''):(POSE[o[0]]?'<span>고양이는 포즈만 바꿀 수 있어요</span>':'<span>시계는 색을 바꿀 수 없어요</span>');};
