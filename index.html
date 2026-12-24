@@ -117,7 +117,7 @@ body.full .panel{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);
 .install{position:absolute;right:1.2%;bottom:2%;z-index:8000;font:inherit;font-size:13px;font-weight:700;min-height:36px;padding:0 14px;border:2px solid #fff;border-radius:999px;background:#ff8fab;color:#fff;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.15)}
 .install:hover,.install:focus-visible{background:#ff6f96;outline:none}
 body.full .install{position:fixed;right:14px;bottom:14px}
-body.wp .install,body.wp .itip{display:none!important}
+body.wp .install,body.wp .itip,body.wp .tools{display:none!important}
 .itip h4{margin:0 0 6px;font-size:14px}.itip ol{margin:4px 0 8px;padding-left:18px}.itip li{margin:2px 0}.itip .tabs{display:flex;gap:4px;margin-bottom:6px}.itip .tabs button,.itip .cp{font:inherit;font-size:12px;font-weight:700;border:1.5px solid #ff8fab;background:#fff;color:#d8577a;border-radius:999px;padding:3px 10px;cursor:pointer}.itip .tabs button[aria-pressed=true],.itip .cp{background:#ff8fab;color:#fff}.itip code{display:block;background:#fff3f6;border-radius:6px;padding:4px 6px;font-size:11px;word-break:break-all;margin:4px 0}.itip .x{position:absolute;right:6px;top:4px;border:0;background:none;font-size:16px;cursor:pointer;color:#999}.itip small{color:#7a8aa6}
 .itip{position:absolute;right:1.2%;bottom:calc(2% + 44px);z-index:8000;max-width:300px;max-height:80%;overflow:auto;background:#fff;color:#2f4f7f;border:2px solid #ff8fab;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;display:none}
 .itip.open{display:block}
@@ -217,7 +217,9 @@ const HUE=[['원래',null],['주황',150],['노랑',190],['초록',260],['민트
 const flt=v=>v===null||v===undefined?'none':v==='g'?'grayscale(1) brightness(1.05)':`hue-rotate(${v}deg) saturate(1.1)`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='nadolbom-room-v1';
-let state={};try{state=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){state={}}
+const DEF={"char":{"p":1},"window":{"c":300},"bed":{"c":110,"f":true,"w":16,"x":30.5,"y":48.5},"aircon":{"c":300},"sofa":{"c":110},"scale":{"c":null},"mat":{"c":110},"desk":{"c":null,"x":47.7,"y":45.2},"shelf":{"c":null},"kitchen":{"c":null},"recycle":{"c":null},"laundry":{"c":60},"door":{"c":60,"x":85.5,"y":63.5},"mailbox":{"c":260},"umbrella":{"c":150},"fridge":{"c":260},"washer":{"c":260},"toilet":{"c":"g"},"sink":{"c":null},"mirror":{"c":300},"frame":{"x":34.5,"y":38.1},"cloud":{"c":null,"x":41.3,"y":27.3},"bath":{"s":0.9,"t":14,"v":1.5},"rug":{"x":41.4,"y":77.1}};
+const fresh=()=>JSON.parse(JSON.stringify(DEF));
+let state=fresh();try{const v=localStorage.getItem(KEY);if(v)state=JSON.parse(v)}catch(e){state=fresh()}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
 const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o,(k,v)=>typeof v==='number'?Math.round(v*10)/10:v)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const dec=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/')))));
@@ -301,7 +303,7 @@ document.getElementById('flipBtn').addEventListener('click',()=>tweak((s,o)=>s.f
 
 document.getElementById('poseBtn').addEventListener('click',()=>{if(sel&&POSE[sel])act(O.find(o=>o[0]===sel),0,0);});
 document.getElementById('saveBtn').addEventListener('click',()=>{save();now.textContent='지금 배치를 저장했어요. 「움직이는 배경화면」 주소에도 이 배치가 담겨요.';});
-document.getElementById('resetBtn').addEventListener('click',()=>{state={};save();all();bathApply();if(sel)pick(O.find(o=>o[0]===sel));});
+document.getElementById('resetBtn').addEventListener('click',()=>{state=fresh();save();all();bathApply();if(sel)pick(O.find(o=>o[0]===sel));});
 
 room.addEventListener('pointerdown',e=>{const o=find(e);if(!o)return;const t=el(o[0]);drag={o,sx:e.clientX,sy:e.clientY,x:t.offsetLeft,y:t.offsetTop,moved:false};if(edit){t.setPointerCapture(e.pointerId);pick(o);t.classList.add('dragging');}});
 room.addEventListener('pointermove',e=>{if(!drag||!edit)return;const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;if(!drag.moved)return;
