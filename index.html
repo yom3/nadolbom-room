@@ -245,7 +245,7 @@ const settle=(x,y,w,h)=>{const cx=Math.max(FL[0]+2,Math.min(FR[0]-2,x+w/2)),lo=b
 const apply=o=>{const e=el(o[0]),s=state[o[0]]||{},d=o[5],x=s.x??d[0],y=s.y??d[1],w=s.w??d[2];
  e.style.left=x+'%';e.style.width=w+'%';let ty=y;if(!WALL.includes(o[0])&&o[0]!=='kitten'&&s.y==null&&e.offsetHeight){ty=settle(x,y,w,e.offsetHeight/room.offsetHeight*100);}e.style.top=ty+'%';e.style.setProperty('--sx',(s.f??o[6])?-1:1);e.style.setProperty('--rot','0deg');e.style.setProperty('--sy',s.h||1);
  const tgt=o[1]==='bed'?e.querySelector('.blanket'):o[1]==='cloud'?e:e;tgt.style.filter=(o[1]==='clock'||o[1]==='cloud'||POSE[o[0]])?'':flt(s.c);
- e.style.zIndex=o[0]==='rug'?2:s.z??Math.round((ty+e.offsetHeight/room.offsetHeight*100)*10);};
+ e.style.zIndex=o[0]==='kitten'?2900:o[0]==='rug'?2:s.z??Math.round((ty+e.offsetHeight/room.offsetHeight*100)*10);};
 const all=()=>O.forEach(apply);
 window.addEventListener('load',all);new ResizeObserver(all).observe(room);all();
 
@@ -325,7 +325,7 @@ function kitRun(t){const dt=kT?Math.min(.1,(t-kT)/1000):0;kT=t;const e=el('kitte
  const dx=kG[0]-kP[0],dy=kG[1]-kP[1],dist=Math.hypot(dx,dy*1.8),sp=11*dt;
  if(dist<=sp){kP=kG;kG=null;kWait=.8+Math.random()*1.6;if(Math.random()<.4)e.querySelector('.pose').src=POSE.kitten[[0,2][Math.floor(Math.random()*2)]];}
  else{kP=[kP[0]+dx/dist*sp,kP[1]+dy/dist*sp];e.style.setProperty('--sx',dx<0?-1:1);e.classList.add('walk');}
- e.style.transition='none';e.style.left=(kP[0]-w/2)+'%';e.style.top=(kP[1]-kh)+'%';e.style.zIndex=Math.round(kP[1]*10);}
+ e.style.transition='none';e.style.left=(kP[0]-w/2)+'%';e.style.top=(kP[1]-kh)+'%';e.style.zIndex=2900;}
 setInterval(()=>kitRun(performance.now()),40);
 // season by Korea date (override with ?season=spring|summer|autumn|winter)
 const SEA=(()=>{const q=(location.search.match(/season=(\w+)/)||[])[1];if(['spring','summer','autumn','winter'].includes(q))return q;
