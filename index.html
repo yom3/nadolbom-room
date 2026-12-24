@@ -226,10 +226,15 @@ room.innerHTML=`<div class="garden"></div><div class="shell"></div><div class="f
  +[[14,6],[30,30],[47,6],[62,18],[90,10],[6,48],[38,64],[66,58],[93,55],[24,86],[58,92],[80,82]].map((p,i)=>`<i class="sp" style="left:${p[0]}%;top:${p[1]}%;animation-delay:${(i*.37)%2.4}s"></i>`).join('');
 const el=id=>room.querySelector(`.obj[data-id="${id}"]`);
 const S=id=>state[id]||(state[id]={});
+// floor diamond of the room picture (% of room): left, back, right, front corners
+const FL=[8.1,77],FB=[50.3,52.6],FR=[92,75.6],FF=[50.3,101];
+const lerp=(a,b,x)=>a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);
+const backY=cx=>cx<=FB[0]?lerp(FL,FB,cx):lerp(FB,FR,cx), frontY=cx=>cx<=FF[0]?lerp(FL,FF,cx):lerp(FF,FR,cx);
+const settle=(x,y,w,h)=>{const cx=Math.max(FL[0]+2,Math.min(FR[0]-2,x+w/2)),lo=backY(cx)+w*.45,hi=frontY(cx)-1;let b=y+h;if(b<lo)b=lo;if(b>hi)b=Math.max(lo,hi);return b-h;};
 const apply=o=>{const e=el(o[0]),s=state[o[0]]||{},d=o[5],x=s.x??d[0],y=s.y??d[1],w=s.w??d[2];
- e.style.left=x+'%';e.style.top=y+'%';e.style.width=w+'%';e.style.setProperty('--sx',(s.f??o[6])?-1:1);e.style.setProperty('--rot',(s.r||0)+'deg');
+ e.style.left=x+'%';e.style.width=w+'%';let ty=y;if(!WALL.includes(o[0])&&o[0]!=='kitten'&&e.offsetHeight){ty=settle(x,y,w,e.offsetHeight/room.offsetHeight*100);}e.style.top=ty+'%';e.style.setProperty('--sx',(s.f??o[6])?-1:1);e.style.setProperty('--rot',(s.r||0)+'deg');
  const tgt=o[1]==='bed'?e.querySelector('.blanket'):o[1]==='cloud'?e.querySelector('img'):e;tgt.style.filter=(o[1]==='clock'||POSE[o[0]])?'':flt(s.c);
- e.style.zIndex=o[0]==='rug'?2:s.z??Math.round((y+e.offsetHeight/room.offsetHeight*100)*10);};
+ e.style.zIndex=o[0]==='rug'?2:s.z??Math.round((ty+e.offsetHeight/room.offsetHeight*100)*10);};
 const all=()=>O.forEach(apply);
 window.addEventListener('load',all);new ResizeObserver(all).observe(room);all();
 
@@ -280,7 +285,7 @@ room.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const
 function kitWalk(){if(!(edit||drag||document.hidden)){const o=O.find(o=>o[0]==='kitten'),e=el('kitten'),s=state.kitten||{},d=o[5];
  const bx=s.x??d[0],by=s.y??d[1],cx=parseFloat(e.style.left),cy=parseFloat(e.style.top);
  const nx=Math.max(18,Math.min(82,Math.max(bx-16,Math.min(bx+16,cx+(Math.random()*16-8))))),ny=Math.max(58,Math.min(88,Math.max(by-8,Math.min(by+8,cy+(Math.random()*8-4)))));
- e.style.setProperty('--sx',nx<cx?-1:1);e.classList.add('walk');e.style.left=nx+'%';e.style.top=ny+'%';
+ const kh=e.offsetHeight/room.offsetHeight*100,fy=settle(nx,ny,parseFloat(e.style.width)||4,kh);e.style.setProperty('--sx',nx<cx?-1:1);e.classList.add('walk');e.style.left=nx+'%';e.style.top=fy+'%';
  setTimeout(()=>{e.classList.remove('walk');if(Math.random()<.6)e.querySelector('.pose').src=POSE.kitten[Math.floor(Math.random()*4)];},2200);}
  setTimeout(kitWalk,2600+Math.random()*2400);}
 setTimeout(kitWalk,1500);
