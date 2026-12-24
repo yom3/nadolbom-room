@@ -143,7 +143,7 @@ body.full .itip{position:fixed;right:14px;bottom:60px}
  </div>
  <div class="room view" id="room" role="group" aria-label="미니룸"></div>
  <div class="panel bpanel" id="bpanel"><b>화장실</b><span>벽 색</span><span id="bwSw" class="bsw"></span><span>타일 색</span><span id="btSw" class="bsw"></span><button type="button" class="t" data-b="s-">작게</button><button type="button" class="t" data-b="s+">크게</button><button type="button" class="t" data-b="v+">세로 늘리기</button><button type="button" class="t" data-b="v-">세로 줄이기</button><button type="button" class="t" data-b="t-">타일 작게</button><button type="button" class="t" data-b="t+">타일 크게</button></div>
- <div class="panel" id="panel"><b id="selName">물건을 고르세요</b><span id="swatches" style="display:flex;gap:6px;flex-wrap:wrap"></span><button type="button" class="t" id="smaller">작게</button><button type="button" class="t" id="bigger">크게</button><button type="button" class="t" id="taller">세로 늘리기</button><button type="button" class="t" id="shorter">세로 줄이기</button><button type="button" class="t" id="front">앞으로</button><button type="button" class="t" id="poseBtn" hidden>포즈 바꾸기</button><button type="button" class="t" id="flipBtn">방향 돌리기</button><button type="button" class="t" id="rotL">기울기 −</button><button type="button" class="t" id="rotR">기울기 +</button></div>
+ <div class="panel" id="panel"><b id="selName">물건을 고르세요</b><span id="swatches" style="display:flex;gap:6px;flex-wrap:wrap"></span><button type="button" class="t" id="smaller">작게</button><button type="button" class="t" id="bigger">크게</button><button type="button" class="t" id="taller">세로 늘리기</button><button type="button" class="t" id="shorter">세로 줄이기</button><button type="button" class="t" id="front">앞으로</button><button type="button" class="t" id="poseBtn" hidden>포즈 바꾸기</button><button type="button" class="t" id="flipBtn">방향 돌리기</button></div>
  <h2 id="list">차례 — 쪽 순서대로</h2>
  <ul class="list" id="links"></ul>
  <h2>바로 연결</h2>
@@ -234,7 +234,7 @@ const lerp=(a,b,x)=>a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);
 const backY=cx=>cx<=FB[0]?lerp(FL,FB,cx):lerp(FB,FR,cx), frontY=cx=>cx<=FF[0]?lerp(FL,FF,cx):lerp(FF,FR,cx);
 const settle=(x,y,w,h)=>{const cx=Math.max(FL[0]+2,Math.min(FR[0]-2,x+w/2)),lo=backY(cx)+w*.45,hi=frontY(cx)-1;let b=y+h;if(b<lo)b=lo;if(b>hi)b=Math.max(lo,hi);return b-h;};
 const apply=o=>{const e=el(o[0]),s=state[o[0]]||{},d=o[5],x=s.x??d[0],y=s.y??d[1],w=s.w??d[2];
- e.style.left=x+'%';e.style.width=w+'%';let ty=y;if(!WALL.includes(o[0])&&o[0]!=='kitten'&&s.y==null&&e.offsetHeight){ty=settle(x,y,w,e.offsetHeight/room.offsetHeight*100);}e.style.top=ty+'%';e.style.setProperty('--sx',(s.f??o[6])?-1:1);e.style.setProperty('--rot',(s.r||0)+'deg');e.style.setProperty('--sy',s.h||1);
+ e.style.left=x+'%';e.style.width=w+'%';let ty=y;if(!WALL.includes(o[0])&&o[0]!=='kitten'&&s.y==null&&e.offsetHeight){ty=settle(x,y,w,e.offsetHeight/room.offsetHeight*100);}e.style.top=ty+'%';e.style.setProperty('--sx',(s.f??o[6])?-1:1);e.style.setProperty('--rot','0deg');e.style.setProperty('--sy',s.h||1);
  const tgt=o[1]==='bed'?e.querySelector('.blanket'):o[1]==='cloud'?e:e;tgt.style.filter=(o[1]==='clock'||o[1]==='cloud'||POSE[o[0]])?'':flt(s.c);
  e.style.zIndex=o[0]==='rug'?2:s.z??Math.round((ty+e.offsetHeight/room.offsetHeight*100)*10);};
 const all=()=>O.forEach(apply);
@@ -286,8 +286,8 @@ document.getElementById('bigger').addEventListener('click',()=>resize(1.1));
 document.getElementById('front').addEventListener('click',()=>{if(!sel)return;S(sel).z=2000+Object.values(state).filter(v=>v.z).length;save();apply(O.find(o=>o[0]===sel));});
 const tweak=f=>{if(!sel)return;const o=O.find(o=>o[0]===sel);f(S(sel),o);save();apply(o);};
 document.getElementById('flipBtn').addEventListener('click',()=>tweak((s,o)=>s.f=!(s.f??o[6])));
-document.getElementById('rotL').addEventListener('click',()=>tweak(s=>s.r=Math.max(-30,(s.r||0)-3)));
-document.getElementById('rotR').addEventListener('click',()=>tweak(s=>s.r=Math.min(30,(s.r||0)+3)));
+
+
 document.getElementById('poseBtn').addEventListener('click',()=>{if(sel&&POSE[sel])act(O.find(o=>o[0]===sel),0,0);});
 document.getElementById('saveBtn').addEventListener('click',()=>{save();now.textContent='지금 배치를 저장했어요. 「움직이는 배경화면」 주소에도 이 배치가 담겨요.';});
 document.getElementById('resetBtn').addEventListener('click',()=>{state={};save();all();bathApply();if(sel)pick(O.find(o=>o[0]===sel));});
