@@ -97,6 +97,7 @@ body.full .bar,body.full .count,body.full h1,body.full .sub,body.full h2,body.fu
 body.full .tools{position:fixed;top:10px;left:10px;margin:0;z-index:5}
 body.full .tools .now{background:#fffe;border-radius:12px}
 body.full .room{width:min(100vw,177.78vh);margin:0;background:none;border-radius:0}
+body.full .bpanel{bottom:auto!important;top:10px}
 body.full .panel{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);background:#fff;margin:0;z-index:5}
 .garden,.shell,.fx{position:absolute;inset:0;pointer-events:none}
 .garden{background:url(garden.png) center/100% 100% no-repeat;z-index:0}
@@ -122,6 +123,8 @@ body.wp .install,body.wp .itip{display:none!important}
 .itip.open{display:block}
 body.full .itip{position:fixed;right:14px;bottom:60px}
 .obj.dragging{transform:translateY(-6%) scale(1.06) scaleX(var(--sx)) rotate(var(--rot))!important;transition:transform .15s;z-index:3000!important;filter:drop-shadow(0 10px 6px rgba(60,40,20,.25))}
+.bsw{display:flex;gap:4px;flex-wrap:wrap}.bsw button{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #9cc8e3;cursor:pointer}.bsw button[aria-pressed=true]{box-shadow:0 0 0 2px #ff6f96}
+.bath{transform-origin:0 0}
 </style>
 </head>
 <body>
@@ -138,6 +141,7 @@ body.full .itip{position:fixed;right:14px;bottom:60px}
   <div class="now" aria-live="polite"><span id="nowText">나를 돌보며 사는 이 방에서 맘에 걸리는 걸 눌러봐요.</span></div>
  </div>
  <div class="room view" id="room" role="group" aria-label="미니룸"></div>
+ <div class="panel bpanel" id="bpanel"><b>화장실</b><span>벽 색</span><span id="bwSw" class="bsw"></span><span>타일 색</span><span id="btSw" class="bsw"></span><button type="button" class="t" data-b="s-">작게</button><button type="button" class="t" data-b="s+">크게</button><button type="button" class="t" data-b="t-">타일 작게</button><button type="button" class="t" data-b="t+">타일 크게</button></div>
  <div class="panel" id="panel"><b id="selName">물건을 고르세요</b><span id="swatches" style="display:flex;gap:6px;flex-wrap:wrap"></span><button type="button" class="t" id="smaller">작게</button><button type="button" class="t" id="bigger">크게</button><button type="button" class="t" id="front">앞으로</button><button type="button" class="t" id="poseBtn" hidden>포즈 바꾸기</button><button type="button" class="t" id="flipBtn">방향 돌리기</button><button type="button" class="t" id="rotL">기울기 −</button><button type="button" class="t" id="rotR">기울기 +</button></div>
  <h2 id="list">차례 — 쪽 순서대로</h2>
  <ul class="list" id="links"></ul>
@@ -214,11 +218,11 @@ const dec=t=>JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,'+').repla
 const wpURL=()=>'https://yom3.github.io/nadolbom-room/?mode=wallpaper'+(Object.keys(state).length?'#s='+enc(state):'');
 const room=document.getElementById('room'), now=document.getElementById('nowText');
 const CLOCK=`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff8ec" stroke="#c9945a" stroke-width="7"/>${Array.from({length:12},(_,i)=>`<line x1="50" y1="9" x2="50" y2="${i%3?14:17}" stroke="#c9945a" stroke-width="${i%3?2:3.5}" transform="rotate(${i*30} 50 50)"/>`).join('')}<line class="hh" x1="50" y1="50" x2="50" y2="28" stroke="#5a3b2e" stroke-width="6" stroke-linecap="round"/><line class="mm" x1="50" y1="50" x2="50" y2="17" stroke="#5a3b2e" stroke-width="4" stroke-linecap="round"/><line class="ss" x1="50" y1="56" x2="50" y2="14" stroke="#ff5c8a" stroke-width="2" stroke-linecap="round"/><circle cx="50" cy="50" r="4" fill="#ff5c8a"/></svg>`;
-const POSE={char:['st/char1.png','st/char2.png','st/char3.png','st/char4.png'],kitten:['st/kit1.png?v=2','st/kit2.png?v=2','st/kit3.png?v=2','st/kit4.png?v=2']};
+const POSE={char:['st/char1.png','st/char2.png','st/char3.png','st/char4.png'],kitten:['st/kit1.png?v=3','st/kit2.png?v=3','st/kit3.png?v=3','st/kit4.png?v=3']};
 const PMSG={char:['안녕! 반가워요','책 읽는 중이에요','기지개 쭈욱~','따뜻한 차 한잔'],kitten:['야옹?','쿨쿨 자는 중','털실 놀이!','기지개 쭈욱~']};
 const inner=o=>POSE[o[0]]?`<img class="pose" src="${POSE[o[0]][(state[o[0]]&&state[o[0]].p)||0]}" alt="">`:o[1]==='clock'?CLOCK:o[1]==='cloud'?`<img src="st/cloud.png" alt=""><img class="wcloud" src="st/cloud_white.png?v=2" alt="">`:o[1]==='bed'?`<img src="st/bed_base.png" alt=""><img class="layer blanket" src="st/bed_blanket.png" alt="">`:`<img src="st/${o[1]}.png" alt="">`+(o[1]==='kitchen'?[0,.8,1.6].map((d,i)=>`<i class="steam" style="left:${18+i*5}%;top:2%;animation-delay:${d}s"></i>`).join(''):'')+(o[1]==='window'?`<div class="glass"></div><div class="wx"><i class="sun"></i>${Array.from({length:14},(_,i)=>`<i class="drop" style="left:${(i*7.3)%100}%;animation-delay:${(i*.13)%.8}s"></i>`).join('')}${Array.from({length:12},(_,i)=>`<i class="flake" style="left:${(i*8.7+3)%100}%;animation-delay:${(i*.41)%3.2}s"></i>`).join('')}</div>`:'');
 const WALL=['window','aircon','firstaid','frame','clock','mirror','cloud','rug'];
-room.innerHTML=`<div class="garden"></div><div class="shell"></div><div class="fx" id="fx"></div><svg class="bath" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="tile" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="skewY(-18) skewX(0)"><rect width="26" height="26" fill="#e6f4fb"/><path d="M26 0V26H0" fill="none" stroke="#b9dcef" stroke-width="2"/></pattern></defs><polygon points="129,691 352,620 544,681 321,752" fill="url(#tile)" stroke="#9cc8e3" stroke-width="2"/><polygon points="352,620 544,681 544,470 352,412" fill="#d8eef8" stroke="#9cc8e3" stroke-width="2"/><polygon points="352,412 544,470 544,460 352,402" fill="#c4e3f3"/><polygon points="395,520 470,543 470,668 395,645" fill="#bfe0f1" stroke="#9cc8e3" stroke-width="2"/><circle cx="462" cy="600" r="4" fill="#7aa8c8"/></svg>`+O.map(o=>`<div class="obj${WALL.includes(o[0])?'':' floor'}" tabindex="0" role="button" data-id="${o[0]}" aria-label="${esc(o[2])}: ${esc(o[3])}">${inner(o)}</div>`).join('')
+room.innerHTML=`<div class="garden"></div><div class="shell"></div><div class="fx" id="fx"></div><svg class="bath" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="tile" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="skewY(-18) skewX(0)"><rect width="26" height="26" fill="#e6f4fb"/><path d="M26 0V26H0" fill="none" stroke="#b9dcef" stroke-width="2"/></pattern></defs><g id="bAll"><g id="bTile"><polygon points="129,691 352,620 544,681 321,752" fill="url(#tile)" stroke="#9cc8e3" stroke-width="2"/></g><g id="bWall"><polygon points="352,620 544,681 544,470 352,412" fill="#d8eef8" stroke="#9cc8e3" stroke-width="2"/><polygon points="352,412 544,470 544,460 352,402" fill="#c4e3f3"/><polygon points="395,520 470,543 470,668 395,645" fill="#bfe0f1" stroke="#9cc8e3" stroke-width="2"/><circle cx="462" cy="600" r="4" fill="#7aa8c8"/></g></g></svg>`+O.map(o=>`<div class="obj${WALL.includes(o[0])?'':' floor'}" tabindex="0" role="button" data-id="${o[0]}" aria-label="${esc(o[2])}: ${esc(o[3])}">${inner(o)}</div>`).join('')
  +`<span class="tip" id="tip"></span><button type="button" class="install" id="installBtn">움직이는 배경화면</button><div class="itip" id="itip" role="status"></div><div class="menu" id="menu" role="menu"></div>`
  +[[14,6],[30,30],[47,6],[62,18],[90,10],[6,48],[38,64],[66,58],[93,55],[24,86],[58,92],[80,82]].map((p,i)=>`<i class="sp" style="left:${p[0]}%;top:${p[1]}%;animation-delay:${(i*.37)%2.4}s"></i>`).join('');
 const el=id=>room.querySelector(`.obj[data-id="${id}"]`);
@@ -252,6 +256,19 @@ const act=(o,cx,cy)=>{const a=o[4];if(a==='none')return;if(SITES[o[0]]){siteMenu
 document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target))menu.classList.remove('open');});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.classList.remove('open');});
 
+// bathroom wall / tile colour and size
+const BC=[['하늘',null],['민트',-40],['연두',-90],['노랑',-150],['분홍',150],['보라',60],['회색','g']];
+const bflt=v=>v===null||v===undefined?'none':v==='g'?'grayscale(1)':`hue-rotate(${v}deg)`;
+const bathApply=()=>{const b=state.bath||{};const sc=b.s||1,ts=b.t||26;
+ document.getElementById('bWall').style.filter=bflt(b.w);document.getElementById('bTile').style.filter=bflt(b.f);
+ document.getElementById('bAll').setAttribute('transform',`translate(129 691) scale(${sc}) translate(-129 -691)`);
+ const pt=document.getElementById('tile');pt.setAttribute('width',ts);pt.setAttribute('height',ts);pt.querySelector('rect').setAttribute('width',ts);pt.querySelector('rect').setAttribute('height',ts);pt.querySelector('path').setAttribute('d',`M${ts} 0V${ts}H0`);
+ [['bwSw','w'],['btSw','f']].forEach(([id,k])=>document.getElementById(id).innerHTML=BC.map((c,i)=>`<button type="button" data-k="${k}" data-i="${i}" title="${c[0]}" aria-label="${c[0]}" aria-pressed="${(b[k]??null)===c[1]}" style="background:#d8eef8;filter:${bflt(c[1])}"></button>`).join(''));};
+bathApply();
+document.getElementById('bpanel').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const b=state.bath||(state.bath={});
+ if(t.dataset.k)b[t.dataset.k]=BC[+t.dataset.i][1];
+ else{const a=t.dataset.b;if(a[0]==='s')b.s=Math.max(.7,Math.min(1.5,Math.round(((b.s||1)+(a[1]==='+'?.1:-.1))*10)/10));else b.t=Math.max(14,Math.min(52,(b.t||26)+(a[1]==='+'?6:-6)));}
+ save();bathApply();});
 // edit mode
 let edit=false, sel=null, drag=null;
 const modeBtn=document.getElementById('modeBtn'), win=document.getElementById('win');
@@ -270,7 +287,7 @@ document.getElementById('rotL').addEventListener('click',()=>tweak(s=>s.r=Math.m
 document.getElementById('rotR').addEventListener('click',()=>tweak(s=>s.r=Math.min(30,(s.r||0)+3)));
 document.getElementById('poseBtn').addEventListener('click',()=>{if(sel&&POSE[sel])act(O.find(o=>o[0]===sel),0,0);});
 document.getElementById('saveBtn').addEventListener('click',()=>{save();now.textContent='지금 배치를 저장했어요. 「움직이는 배경화면」 주소에도 이 배치가 담겨요.';});
-document.getElementById('resetBtn').addEventListener('click',()=>{state={};save();all();if(sel)pick(O.find(o=>o[0]===sel));});
+document.getElementById('resetBtn').addEventListener('click',()=>{state={};save();all();bathApply();if(sel)pick(O.find(o=>o[0]===sel));});
 
 room.addEventListener('pointerdown',e=>{const o=find(e);if(!o)return;const t=el(o[0]);drag={o,sx:e.clientX,sy:e.clientY,x:t.offsetLeft,y:t.offsetTop,moved:false};if(edit){t.setPointerCapture(e.pointerId);pick(o);t.classList.add('dragging');}});
 room.addEventListener('pointermove',e=>{if(!drag||!edit)return;const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;if(!drag.moved)return;
