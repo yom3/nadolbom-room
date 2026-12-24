@@ -118,6 +118,9 @@ body.full .panel{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);
 .install{position:absolute;right:1.2%;bottom:2%;z-index:8000;font:inherit;font-size:13px;font-weight:700;min-height:36px;padding:0 14px;border:2px solid #fff;border-radius:999px;background:#ff8fab;color:#fff;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.15)}
 .install:hover,.install:focus-visible{background:#ff6f96;outline:none}
 body.full .install{position:fixed;right:14px;bottom:14px}
+body.wp .win{align-items:flex-end;justify-content:flex-end;padding:0 3vw 8vh 0;box-sizing:border-box}
+body.wp .room{width:min(var(--wpw,56vw),calc(var(--wpw,56vw) * 1));max-width:100vh;overflow:visible}
+body.wp .garden{transform:translateY(9%) scale(.94);transform-origin:50% 100%}
 body.wp .install,body.wp .itip,body.wp .tools{display:none!important}
 .itip h4{margin:0 0 6px;font-size:14px}.itip ol{margin:4px 0 8px;padding-left:18px}.itip li{margin:2px 0}.itip .tabs{display:flex;gap:4px;margin-bottom:6px}.itip .tabs button,.itip .cp{font:inherit;font-size:12px;font-weight:700;border:1.5px solid #ff8fab;background:#fff;color:#d8577a;border-radius:999px;padding:3px 10px;cursor:pointer}.itip .tabs button[aria-pressed=true],.itip .cp{background:#ff8fab;color:#fff}.itip code{display:block;background:#fff3f6;border-radius:6px;padding:4px 6px;font-size:11px;word-break:break-all;margin:4px 0}.itip .x{position:absolute;right:6px;top:4px;border:0;background:none;font-size:16px;cursor:pointer;color:#999}.itip small{color:#7a8aa6}
 .itip{position:absolute;right:1.2%;bottom:calc(2% + 44px);z-index:8000;max-width:300px;max-height:80%;overflow:auto;background:#fff;color:#2f4f7f;border:2px solid #ff8fab;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;display:none}
@@ -142,7 +145,7 @@ body.full .itip{position:fixed;right:14px;bottom:60px}
 </style>
 </head>
 <body>
-<script>if(/[?&]mode=(desktop|wallpaper)/.test(location.search)){document.body.classList.add('full');if(/wallpaper/.test(location.search))document.body.classList.add('wp');}else try{if(window.self!==window.top)document.body.classList.add('embed')}catch(e){document.body.classList.add('embed')}</script>
+<script>if(/[?&]mode=(desktop|wallpaper)/.test(location.search)){document.body.classList.add('full');if(/wallpaper/.test(location.search)){document.body.classList.add('wp');const m=location.search.match(/[?&]size=(\d+)/);if(m)document.documentElement.style.setProperty('--wpw',Math.min(100,Math.max(30,+m[1]))+'vw');}}else try{if(window.self!==window.top)document.body.classList.add('embed')}catch(e){document.body.classList.add('embed')}</script>
 <div class="win" id="win">
  <div class="bar"><span>my room</span><span><i style="background:#ff9aa2"></i><i style="background:#ffd27a"></i><i style="background:#9ad1a8"></i></span></div>
  <div class="count"><span>TODAY 12 | TOTAL 2026</span><span id="kst">한국 시간</span></div>
