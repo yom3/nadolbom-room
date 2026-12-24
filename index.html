@@ -237,15 +237,15 @@ window.addEventListener('load',all);new ResizeObserver(all).observe(room);all();
 
 const tip=document.getElementById('tip'), menu=document.getElementById('menu');
 const find=e=>{const t=e.target.closest&&e.target.closest('.obj');return t?O.find(o=>o[0]===t.dataset.id):null;};
-const hint=o=>{const a=o[4];if(a==='none')return;if(SITES[o[0]]){now.innerHTML=`<b>${esc(o[2])}</b> ${SITES[o[0]].slice(0,3).map(v=>esc(v[0])).join(' · ')}${SITES[o[0]].length>3?' …':''}`;return;}if(a==='exit'){now.innerHTML='<b>현관문</b> 문을 열고 나가면 노션 다이어리로 가요';return;}now.innerHTML=`<b>${esc(o[2])}</b> ${esc(o[3])}`+(L[a]?` → ${esc(L[a][0])} · ${L[a][1]}쪽`:'');};
-room.addEventListener('pointerover',e=>{const o=find(e);if(!o)return;const t=el(o[0]);tip.textContent=o[2];tip.style.left=(t.offsetLeft+t.offsetWidth/2)+'px';tip.style.top=t.offsetTop+'px';tip.style.display='block';hint(o);});
+const hint=o=>{const a=o[4];if(a==='none')return;if(SITES[o[0]]){now.textContent=o[3];return;}if(a==='exit'){now.textContent='다이어리 전체 보러 가기';return;}now.textContent=o[3];};
+room.addEventListener('pointerover',e=>{const o=find(e);if(!o)return;const t=el(o[0]);hint(o);});
 room.addEventListener('pointerout',e=>{if(find(e))tip.style.display='none';});
 
 const openMenu=(o,cx,cy)=>{const keys=o[4].slice(2).split(',');menu.innerHTML=keys.map(k=>{const v=L[k]?{t:L[k][0]+' · '+L[k][1]+'쪽',s:'노션 다이어리',u:NOTION+L[k][2]}:EXT[k];return `<a role="menuitem" href="${v.u}" target="_blank" rel="noopener">${esc(v.t)}<small>${esc(v.s)}</small></a>`;}).join('');
  menu.classList.add('open');const r=room.getBoundingClientRect(),mw=menu.offsetWidth,mh=menu.offsetHeight;
  menu.style.left=Math.max(6,Math.min(cx-r.left-mw/2,r.width-mw-6))+'px';menu.style.top=Math.max(6,Math.min(cy-r.top+10,r.height-mh-6))+'px';menu.querySelector('a').focus();};
 const siteMenu=(o,cx,cy)=>{const a=o[4];let items=SITES[o[0]].map(v=>`<a role="menuitem" href="${v[1]}" target="_blank" rel="noopener">${esc(v[0])}<small>${esc(v[2])}</small></a>`).join('');if(L[a])items+=`<a role="menuitem" href="${NOTION+L[a][2]}" target="_blank" rel="noopener">📖 다이어리 ${esc(L[a][0])} · ${L[a][1]}쪽<small>노션에서 전체 목록 보기</small></a>`;
- menu.innerHTML=`<b style="padding:2px 6px">${esc(o[2])}</b>`+items;menu.classList.add('open');const r=room.getBoundingClientRect(),mw=menu.offsetWidth,mh=menu.offsetHeight;
+ menu.innerHTML=items;menu.classList.add('open');const r=room.getBoundingClientRect(),mw=menu.offsetWidth,mh=menu.offsetHeight;
  menu.style.left=Math.max(6,Math.min(cx-r.left-mw/2,r.width-mw-6))+'px';menu.style.top=Math.max(6,Math.min(cy-r.top+10,r.height-mh-6))+'px';menu.querySelector('a').focus();};
 const act=(o,cx,cy)=>{const a=o[4];if(a==='none')return;if(SITES[o[0]]){siteMenu(o,cx,cy);return;}if(a==='exit'){const u=NOTION.slice(0,-1);if(document.body.classList.contains('embed'))window.open(u,'_blank','noopener');else location.href=u;return;}if(o[0]==='window'&&!el('window').classList.contains('peek')){el('window').classList.add('peek');now.innerHTML='<b>앗!</b> 창밖에 수상한 사람이… 한 번 더 누르면 의외의 긴급 번호로 가요';setTimeout(()=>el('window').classList.remove('peek'),6000);return;}if(a==='pose'){const s=S(o[0]);s.p=((s.p||0)+1)%4;save();el(o[0]).querySelector('.pose').src=POSE[o[0]][s.p];now.innerHTML=`<b>${esc(o[2])}</b> ${PMSG[o[0]][s.p]}`;requestAnimationFrame(()=>apply(o));return;}if(a==='list'){document.getElementById('list').scrollIntoView({behavior:'smooth'});return;}
  if(a.startsWith('m:')){openMenu(o,cx,cy);return;}window.open(NOTION+L[a][2],'_blank','noopener');};
