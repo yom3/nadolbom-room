@@ -97,7 +97,6 @@ body.full .bar,body.full .count,body.full h1,body.full .sub,body.full h2,body.fu
 body.full .tools{position:fixed;top:10px;left:10px;margin:0;z-index:5}
 body.full .tools .now{background:#fffe;border-radius:12px}
 body.full .room{width:min(100vw,177.78vh);margin:0;background:none;border-radius:0}
-body.full .bpanel{bottom:auto!important;top:10px}
 body.full .panel{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);background:#fff;margin:0;z-index:5}
 .garden,.shell,.fx{position:absolute;inset:0;pointer-events:none}
 .garden{background:url(garden.png) center/100% 100% no-repeat;z-index:0}
@@ -128,7 +127,7 @@ body.full .itip{position:fixed;right:14px;bottom:60px}
 .rugbox svg{display:block;width:100%;height:auto}
 .obj[data-id=petbag] svg{display:block;width:100%;height:auto}
 .room.view .obj[data-id=rug]{pointer-events:none}
-.edit-on .bpanel{display:none}.edit-on .bpanel.open{display:flex}
+.bathctl:not([hidden]){display:inline-flex;gap:8px;flex-wrap:wrap;align-items:center}
 .room.edit .bath #bAll{pointer-events:visiblePainted;cursor:pointer}.room.edit .bath.on #bAll{filter:drop-shadow(0 0 4px #ff8fab)}
 </style>
 </head>
@@ -146,8 +145,7 @@ body.full .itip{position:fixed;right:14px;bottom:60px}
   <div class="now" aria-live="polite"><span id="nowText">나를 돌보며 사는 이 방에서 맘에 걸리는 걸 눌러봐요.</span></div>
  </div>
  <div class="room view" id="room" role="group" aria-label="미니룸"></div>
- <div class="panel bpanel" id="bpanel"><b>화장실</b><span>벽 색</span><span id="bwSw" class="bsw"></span><span>타일 색</span><span id="btSw" class="bsw"></span><button type="button" class="t" data-b="s-">작게</button><button type="button" class="t" data-b="s+">크게</button><button type="button" class="t" data-b="v+">세로 늘리기</button><button type="button" class="t" data-b="v-">세로 줄이기</button><button type="button" class="t" data-b="t-">타일 작게</button><button type="button" class="t" data-b="t+">타일 크게</button></div>
- <div class="panel" id="panel"><b id="selName">물건을 고르세요</b><span id="swatches" style="display:flex;gap:6px;flex-wrap:wrap"></span><button type="button" class="t" id="smaller">작게</button><button type="button" class="t" id="bigger">크게</button><button type="button" class="t" id="taller">세로 늘리기</button><button type="button" class="t" id="shorter">세로 줄이기</button><button type="button" class="t" id="front">앞으로</button><button type="button" class="t" id="poseBtn" hidden>포즈 바꾸기</button><button type="button" class="t" id="flipBtn">방향 돌리기</button></div>
+ <div class="panel" id="panel"><b id="selName">물건을 고르세요</b><span id="swatches" style="display:flex;gap:6px;flex-wrap:wrap"></span><span class="bathctl" hidden><span>벽 색</span><span id="bwSw" class="bsw"></span><span>타일 색</span><span id="btSw" class="bsw"></span><button type="button" class="t" data-b="t-">타일 작게</button><button type="button" class="t" data-b="t+">타일 크게</button></span><button type="button" class="t" id="smaller">작게</button><button type="button" class="t" id="bigger">크게</button><button type="button" class="t" id="taller">세로 늘리기</button><button type="button" class="t" id="shorter">세로 줄이기</button><button type="button" class="t" id="front">앞으로</button><button type="button" class="t" id="poseBtn" hidden>포즈 바꾸기</button><button type="button" class="t" id="flipBtn">방향 돌리기</button></div>
  <h2 id="list">차례 — 쪽 순서대로</h2>
  <ul class="list" id="links"></ul>
  <h2>바로 연결</h2>
@@ -272,43 +270,59 @@ const BC=[['하늘',null],['민트',-40],['연두',-90],['노랑',-150],['분홍
 const bflt=v=>v===null||v===undefined?'none':v==='g'?'grayscale(1)':`hue-rotate(${v}deg)`;
 const bathApply=()=>{const b=state.bath||{};const sc=b.s||1,ts=b.t||26;
  document.getElementById('bWall').style.filter=bflt(b.w);document.getElementById('bTile').style.filter=bflt(b.f);
- document.getElementById('bAll').setAttribute('transform',`translate(129 752) scale(${sc}) translate(-129 -752)`);
+ document.getElementById('bAll').setAttribute('transform',`translate(${(b.dx||0)*16} ${(b.dy||0)*9}) translate(129 752) scale(${sc}) translate(-129 -752)`);
  {const v=b.v||1,k2=-71/223;document.getElementById('bBack').setAttribute('transform',`matrix(1 ${((1-v)*k2).toFixed(4)} 0 ${v} 0 ${((1-v)*(691-k2*129)).toFixed(2)})`);}
  {const v=b.v||1,k=61/192;document.getElementById('bPart').setAttribute('transform',`matrix(1 ${((1-v)*k).toFixed(4)} 0 ${v} 0 ${((1-v)*(620-k*352)).toFixed(2)})`);}
  const pt=document.getElementById('tile');pt.setAttribute('width',ts);pt.setAttribute('height',ts);pt.querySelector('rect').setAttribute('width',ts);pt.querySelector('rect').setAttribute('height',ts);pt.querySelector('path').setAttribute('d',`M${ts} 0V${ts}H0`);
  [['bwSw','w'],['btSw','f']].forEach(([id,k])=>document.getElementById(id).innerHTML=BC.map((c,i)=>`<button type="button" data-k="${k}" data-i="${i}" title="${c[0]}" aria-label="${c[0]}" aria-pressed="${(b[k]??null)===c[1]}" style="background:#d8eef8;filter:${bflt(c[1])}"></button>`).join(''));};
 bathApply();
-room.querySelector('.bath').addEventListener('pointerdown',e=>{if(!edit)return;e.stopPropagation();if(sel){el(sel).classList.remove('sel');sel=null;}document.getElementById('bpanel').classList.add('open');room.querySelector('.bath').classList.add('on');document.getElementById('bpanel').scrollIntoView({block:'nearest'});});
-document.getElementById('bpanel').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const b=state.bath||(state.bath={});
- if(t.dataset.k)b[t.dataset.k]=BC[+t.dataset.i][1];
- else{const a=t.dataset.b;if(a[0]==='v')b.v=Math.max(.6,Math.min(1.8,Math.round(((b.v||1)+(a[1]==='+'?.1:-.1))*10)/10));else if(a[0]==='s')b.s=Math.max(.7,Math.min(1.5,Math.round(((b.s||1)+(a[1]==='+'?.1:-.1))*10)/10));else b.t=Math.max(14,Math.min(52,(b.t||26)+(a[1]==='+'?6:-6)));}
- save();bathApply();});
+// bathroom behaves like furniture: select, drag (things standing in it move along), same panel
+const bathEl=()=>room.querySelector('.bath');
+const unBath=()=>{bathEl().classList.remove('on');document.querySelector('.bathctl').hidden=true;['front','flipBtn'].forEach(id=>document.getElementById(id).hidden=false);};
+const bathPoly=()=>{const b=state.bath||{},sc=b.s||1,v=b.v||1,dx=b.dx||0,dy=b.dy||0;
+ const T=([x,y])=>[(129+(x-129)*sc)/16+dx,(752+(y-752)*sc)/9+dy];
+ const floor=[[129,691],[352,620],[544,681],[321,752]].map(T);
+ const wall=[[129,691],[352,620],[352,620-208*v],[129,691-208*v],[544,681],[544,681-211*v]].map(T);return [floor,wall];};
+const inPoly=(pt,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,yi]=P[i],[xj,yj]=P[j];if(((yi>pt[1])!==(yj>pt[1]))&&(pt[0]<(xj-xi)*(pt[1]-yi)/(yj-yi)+xi))c=!c;}return c;};
+const bathMembers=()=>{const [F,W]=bathPoly();const xs=W.map(p=>p[0]),ys=W.map(p=>p[1]),box=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...F.map(p=>p[1]))];
+ return O.filter(o=>o[0]!=='kitten'&&o[0]!=='rug').filter(o=>{const e=el(o[0]),r=room.getBoundingClientRect(),q=e.getBoundingClientRect();
+  const cx=(q.left+q.width/2-r.left)/r.width*100,by=(q.bottom-r.top)/r.height*100,cy=(q.top+q.height/2-r.top)/r.height*100;
+  return inPoly([cx,by],F)||(WALL.includes(o[0])&&cx>box[0]&&cx<box[2]&&cy>box[1]&&cy<box[3]);});};
+const pickBath=()=>{if(sel&&sel!=='bath'){el(sel).classList.remove('sel');}sel='bath';bathEl().classList.add('on');document.getElementById('selName').textContent='화장실';
+ document.getElementById('swatches').innerHTML='';document.querySelector('.bathctl').hidden=false;document.getElementById('poseBtn').hidden=true;['front','flipBtn'].forEach(id=>document.getElementById(id).hidden=true);};
+bathEl().addEventListener('pointerdown',e=>{if(!edit)return;e.stopPropagation();pickBath();const b=state.bath||(state.bath={});
+ drag={bath:true,sx:e.clientX,sy:e.clientY,dx:b.dx||0,dy:b.dy||0,moved:false,mem:bathMembers().map(o=>{const s=state[o[0]]||{},e2=el(o[0]);return {o,x:parseFloat(e2.style.left),y:parseFloat(e2.style.top)};})};
+ const lift=room.offsetHeight*.015;bathEl().style.translate=`0 -${lift}px`;drag.mem.forEach(m=>el(m.o[0]).style.translate=`0 -${lift}px`);});
+document.querySelector('.bathctl').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const b=state.bath||(state.bath={});
+ if(t.dataset.k)b[t.dataset.k]=BC[+t.dataset.i][1];else b.t=Math.max(14,Math.min(52,(b.t||26)+(t.dataset.b==='t+'?6:-6)));save();bathApply();});
 // edit mode
 let edit=false, sel=null, drag=null;
 const modeBtn=document.getElementById('modeBtn'), win=document.getElementById('win');
-modeBtn.addEventListener('click',()=>{document.getElementById('bpanel').classList.remove('open');room.querySelector('.bath').classList.remove('on');edit=!edit;modeBtn.setAttribute('aria-pressed',edit);room.classList.toggle('edit',edit);room.classList.toggle('view',!edit);win.classList.toggle('edit-on',edit);if(!edit&&sel){el(sel).classList.remove('sel');sel=null;}now.textContent=edit?'물건을 끌어서 옮기고, 눌러서 색과 크기를 바꿔 보세요.':'나를 돌보며 사는 이 방에서 맘에 걸리는 걸 눌러봐요.';});
-const pick=o=>{document.getElementById('bpanel').classList.remove('open');room.querySelector('.bath').classList.remove('on');document.getElementById('poseBtn').hidden=!POSE[o[0]];if(sel)el(sel).classList.remove('sel');sel=o[0];el(sel).classList.add('sel');document.getElementById('selName').textContent=o[1]==='bed'?'침대 (이불 색)':o[2];
+modeBtn.addEventListener('click',()=>{unBath();if(sel==='bath')sel=null;edit=!edit;modeBtn.setAttribute('aria-pressed',edit);room.classList.toggle('edit',edit);room.classList.toggle('view',!edit);win.classList.toggle('edit-on',edit);if(!edit&&sel){el(sel).classList.remove('sel');sel=null;}now.textContent=edit?'물건을 끌어서 옮기고, 눌러서 색과 크기를 바꿔 보세요.':'나를 돌보며 사는 이 방에서 맘에 걸리는 걸 눌러봐요.';});
+const pick=o=>{unBath();if(sel==='bath')sel=null;document.getElementById('poseBtn').hidden=!POSE[o[0]];if(sel)el(sel).classList.remove('sel');sel=o[0];el(sel).classList.add('sel');document.getElementById('selName').textContent=o[1]==='bed'?'침대 (이불 색)':o[2];
  const src=(o[1]==='clock'||o[1]==='cloud'||POSE[o[0]])?null:o[1]==='petbag'?'data:image/svg+xml,'+encodeURIComponent(PET.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ')):o[1]==='bed'?'st/bed_blanket.png':`st/${o[1]}.png`;
  document.getElementById('swatches').innerHTML=src?HUE.map((h,i)=>`<button type="button" class="sw" data-h="${i}" aria-label="${h[0]}" aria-pressed="${(S(sel).c??null)===h[1]}" title="${h[0]}"><img src="${src}" alt="" style="filter:${flt(h[1])}"></button>`).join(''):(POSE[o[0]]?'<span>고양이는 포즈만 바꿀 수 있어요</span>':'<span>이 물건은 색을 바꿀 수 없어요</span>');};
-document.getElementById('swatches').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b||!sel)return;S(sel).c=HUE[+b.dataset.h][1];save();apply(O.find(o=>o[0]===sel));pick(O.find(o=>o[0]===sel));});
-const resize=f=>{if(!sel)return;const o=O.find(o=>o[0]===sel),s=S(sel);s.w=Math.max(2,Math.min(40,(s.w??o[5][2])*f));save();apply(o);};
-const stretch=d=>{if(!sel)return;const s=S(sel);s.h=Math.max(.5,Math.min(2.5,Math.round(((s.h||1)+d)*10)/10));save();apply(O.find(o=>o[0]===sel));};
+document.getElementById('swatches').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b||!sel||sel==='bath')return;S(sel).c=HUE[+b.dataset.h][1];save();apply(O.find(o=>o[0]===sel));pick(O.find(o=>o[0]===sel));});
+const resize=f=>{if(!sel)return;if(sel==='bath'){const b=state.bath||(state.bath={});b.s=Math.max(.7,Math.min(1.6,Math.round(((b.s||1)+(f>1?.1:-.1))*10)/10));save();bathApply();return;}const o=O.find(o=>o[0]===sel),s=S(sel);s.w=Math.max(2,Math.min(40,(s.w??o[5][2])*f));save();apply(o);};
+const stretch=d=>{if(!sel)return;if(sel==='bath'){const b=state.bath||(state.bath={});b.v=Math.max(.6,Math.min(2,Math.round(((b.v||1)+d)*10)/10));save();bathApply();return;}const s=S(sel);s.h=Math.max(.5,Math.min(2.5,Math.round(((s.h||1)+d)*10)/10));save();apply(O.find(o=>o[0]===sel));};
 document.getElementById('taller').addEventListener('click',()=>stretch(.1));document.getElementById('shorter').addEventListener('click',()=>stretch(-.1));
 document.getElementById('smaller').addEventListener('click',()=>resize(.9));
 document.getElementById('bigger').addEventListener('click',()=>resize(1.1));
-document.getElementById('front').addEventListener('click',()=>{if(!sel)return;S(sel).z=2000+Object.values(state).filter(v=>v.z).length;save();apply(O.find(o=>o[0]===sel));});
-const tweak=f=>{if(!sel)return;const o=O.find(o=>o[0]===sel);f(S(sel),o);save();apply(o);};
+document.getElementById('front').addEventListener('click',()=>{if(!sel||sel==='bath')return;S(sel).z=2000+Object.values(state).filter(v=>v.z).length;save();apply(O.find(o=>o[0]===sel));});
+const tweak=f=>{if(!sel||sel==='bath')return;const o=O.find(o=>o[0]===sel);f(S(sel),o);save();apply(o);};
 document.getElementById('flipBtn').addEventListener('click',()=>tweak((s,o)=>s.f=!(s.f??o[6])));
 
 
 document.getElementById('poseBtn').addEventListener('click',()=>{if(sel&&POSE[sel])act(O.find(o=>o[0]===sel),0,0);});
-document.getElementById('saveBtn').addEventListener('click',()=>{save();if(edit)modeBtn.click();document.getElementById('bpanel').classList.remove('open');room.querySelector('.bath').classList.remove('on');now.textContent='저장했어요! 이제 물건을 누르면 사이트로 연결돼요.';});
+document.getElementById('saveBtn').addEventListener('click',()=>{save();if(edit)modeBtn.click();unBath();now.textContent='저장했어요! 이제 물건을 누르면 사이트로 연결돼요.';});
 document.getElementById('resetBtn').addEventListener('click',()=>{state=fresh();save();all();bathApply();if(sel)pick(O.find(o=>o[0]===sel));});
 
-room.addEventListener('pointerdown',e=>{const o=find(e);if(!o){if(!e.target.closest('#bAll')){document.getElementById('bpanel').classList.remove('open');room.querySelector('.bath').classList.remove('on');}return;}const t=el(o[0]);drag={o,sx:e.clientX,sy:e.clientY,x:t.offsetLeft,y:t.offsetTop,moved:false};if(edit){t.setPointerCapture(e.pointerId);pick(o);t.classList.add('dragging');}});
+room.addEventListener('pointerdown',e=>{const o=find(e);if(!o)return;const t=el(o[0]);drag={o,sx:e.clientX,sy:e.clientY,x:t.offsetLeft,y:t.offsetTop,moved:false};if(edit){t.setPointerCapture(e.pointerId);pick(o);t.classList.add('dragging');}});
 room.addEventListener('pointermove',e=>{if(!drag||!edit)return;const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;if(!drag.moved)return;
+ if(drag.bath){const r=room.getBoundingClientRect(),px=dx/r.width*100,py=dy/r.height*100,b=state.bath;b.dx=drag.dx+px;b.dy=drag.dy+py;bathApply();drag.mem.forEach(m=>{const s=S(m.o[0]);s.x=m.x+px;s.y=m.y+py;apply(m.o);});return;}
  const r=room.getBoundingClientRect(),s=S(drag.o[0]);s.x=Math.max(-5,Math.min(98,(drag.x+dx)/r.width*100));s.y=Math.max(-5,Math.min(95,(drag.y+dy)/r.height*100));apply(drag.o);});
-room.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;el(d.o[0]).classList.remove('dragging');if(edit){if(d.moved)save();return;}if(!d.moved)act(d.o,e.clientX,e.clientY);});
+window.addEventListener('pointerup',e=>{if(!drag||!drag.bath)return;const d=drag;drag=null;bathEl().style.translate='';d.mem.forEach(m=>el(m.o[0]).style.translate='');if(d.moved)save();});
+room.addEventListener('pointerup',e=>{if(!drag||drag.bath)return;const d=drag;drag=null;el(d.o[0]).classList.remove('dragging');if(edit){if(d.moved)save();return;}if(!d.moved)act(d.o,e.clientX,e.clientY);});
 room.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const o=find(e);if(!o)return;e.preventDefault();if(edit){pick(o);return;}const t=el(o[0]).getBoundingClientRect();act(o,t.left+t.width/2,t.top+t.height/2);});
 
 // idle life: kitten wanders and changes pose by itself (not saved)
