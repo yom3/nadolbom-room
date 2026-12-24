@@ -128,6 +128,8 @@ body.full .itip{position:fixed;right:14px;bottom:60px}
 .rugbox svg{display:block;width:100%;height:auto}
 .obj[data-id=petbag] svg{display:block;width:100%;height:auto}
 .room.view .obj[data-id=rug]{pointer-events:none}
+.edit-on .bpanel{display:none}.edit-on .bpanel.open{display:flex}
+.room.edit .bath #bAll{pointer-events:visiblePainted;cursor:pointer}.room.edit .bath.on #bAll{filter:drop-shadow(0 0 4px #ff8fab)}
 </style>
 </head>
 <body>
@@ -274,6 +276,7 @@ const bathApply=()=>{const b=state.bath||{};const sc=b.s||1,ts=b.t||26;
  const pt=document.getElementById('tile');pt.setAttribute('width',ts);pt.setAttribute('height',ts);pt.querySelector('rect').setAttribute('width',ts);pt.querySelector('rect').setAttribute('height',ts);pt.querySelector('path').setAttribute('d',`M${ts} 0V${ts}H0`);
  [['bwSw','w'],['btSw','f']].forEach(([id,k])=>document.getElementById(id).innerHTML=BC.map((c,i)=>`<button type="button" data-k="${k}" data-i="${i}" title="${c[0]}" aria-label="${c[0]}" aria-pressed="${(b[k]??null)===c[1]}" style="background:#d8eef8;filter:${bflt(c[1])}"></button>`).join(''));};
 bathApply();
+room.querySelector('.bath').addEventListener('pointerdown',e=>{if(!edit)return;e.stopPropagation();if(sel){el(sel).classList.remove('sel');sel=null;}document.getElementById('bpanel').classList.add('open');room.querySelector('.bath').classList.add('on');document.getElementById('bpanel').scrollIntoView({block:'nearest'});});
 document.getElementById('bpanel').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const b=state.bath||(state.bath={});
  if(t.dataset.k)b[t.dataset.k]=BC[+t.dataset.i][1];
  else{const a=t.dataset.b;if(a[0]==='v')b.v=Math.max(.6,Math.min(1.8,Math.round(((b.v||1)+(a[1]==='+'?.1:-.1))*10)/10));else if(a[0]==='s')b.s=Math.max(.7,Math.min(1.5,Math.round(((b.s||1)+(a[1]==='+'?.1:-.1))*10)/10));else b.t=Math.max(14,Math.min(52,(b.t||26)+(a[1]==='+'?6:-6)));}
@@ -282,7 +285,7 @@ document.getElementById('bpanel').addEventListener('click',e=>{const t=e.target.
 let edit=false, sel=null, drag=null;
 const modeBtn=document.getElementById('modeBtn'), win=document.getElementById('win');
 modeBtn.addEventListener('click',()=>{edit=!edit;modeBtn.setAttribute('aria-pressed',edit);room.classList.toggle('edit',edit);room.classList.toggle('view',!edit);win.classList.toggle('edit-on',edit);if(!edit&&sel){el(sel).classList.remove('sel');sel=null;}now.textContent=edit?'물건을 끌어서 옮기고, 눌러서 색과 크기를 바꿔 보세요.':'나를 돌보며 사는 이 방에서 맘에 걸리는 걸 눌러봐요.';});
-const pick=o=>{document.getElementById('poseBtn').hidden=!POSE[o[0]];if(sel)el(sel).classList.remove('sel');sel=o[0];el(sel).classList.add('sel');document.getElementById('selName').textContent=o[1]==='bed'?'침대 (이불 색)':o[2];
+const pick=o=>{document.getElementById('bpanel').classList.remove('open');room.querySelector('.bath').classList.remove('on');document.getElementById('poseBtn').hidden=!POSE[o[0]];if(sel)el(sel).classList.remove('sel');sel=o[0];el(sel).classList.add('sel');document.getElementById('selName').textContent=o[1]==='bed'?'침대 (이불 색)':o[2];
  const src=(o[1]==='clock'||o[1]==='cloud'||POSE[o[0]])?null:o[1]==='petbag'?'data:image/svg+xml,'+encodeURIComponent(PET.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ')):o[1]==='bed'?'st/bed_blanket.png':`st/${o[1]}.png`;
  document.getElementById('swatches').innerHTML=src?HUE.map((h,i)=>`<button type="button" class="sw" data-h="${i}" aria-label="${h[0]}" aria-pressed="${(S(sel).c??null)===h[1]}" title="${h[0]}"><img src="${src}" alt="" style="filter:${flt(h[1])}"></button>`).join(''):(POSE[o[0]]?'<span>고양이는 포즈만 바꿀 수 있어요</span>':'<span>이 물건은 색을 바꿀 수 없어요</span>');};
 document.getElementById('swatches').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b||!sel)return;S(sel).c=HUE[+b.dataset.h][1];save();apply(O.find(o=>o[0]===sel));pick(O.find(o=>o[0]===sel));});
