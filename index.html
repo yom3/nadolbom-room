@@ -71,6 +71,7 @@ h2{margin:6px 12px 8px;font-size:18px}
 .dot{width:12px;height:12px;border-radius:50%;flex:none}
 .note{margin:0 12px 14px;font-size:13px;color:#6b84a8}
 .embed body,body.embed{padding:0;background:#fff}
+html:has(body.embed),body.embed{overflow:hidden;scrollbar-width:none}body.embed::-webkit-scrollbar{display:none}
 body.embed .win{border:0;max-width:none}
 body.embed .count,body.embed h1,body.embed .sub,body.embed .note{display:none}
 body.embed h2{margin:10px 8px 6px}body.embed .list{margin:0 8px 10px}
@@ -106,6 +107,12 @@ body.full .panel{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);
 @keyframes drift{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(6vw,115vh) rotate(540deg)}}
 @keyframes fly{0%{transform:translate(0,0);opacity:.2}50%{opacity:1}100%{transform:translate(3vw,-6vh);opacity:.3}}
 @media(prefers-reduced-motion:reduce){.fx{display:none}}
+.install{position:absolute;right:1.2%;bottom:2%;z-index:999;font:inherit;font-size:13px;font-weight:700;min-height:36px;padding:0 14px;border:2px solid #fff;border-radius:999px;background:#ff8fab;color:#fff;cursor:pointer;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.install:hover,.install:focus-visible{background:#ff6f96;outline:none}
+body.full .install{position:fixed;right:14px;bottom:14px}
+.itip{position:absolute;right:1.2%;bottom:calc(2% + 44px);z-index:1000;max-width:280px;background:#fff;color:#2f4f7f;border:2px solid #ff8fab;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;display:none}
+.itip.open{display:block}
+body.full .itip{position:fixed;right:14px;bottom:60px}
 </style>
 </head>
 <body>
@@ -198,7 +205,7 @@ const PMSG={char:['안녕! 반가워요','책 읽는 중이에요','기지개 �
 const inner=o=>POSE[o[0]]?`<img class="pose" src="${POSE[o[0]][(state[o[0]]&&state[o[0]].p)||0]}" alt="">`:o[1]==='clock'?CLOCK:o[1]==='bed'?`<img src="st/bed_base.png" alt=""><img class="layer blanket" src="st/bed_blanket.png" alt="">`:`<img src="st/${o[1]}.png" alt="">`+(o[1]==='kitchen'?[0,.8,1.6].map((d,i)=>`<i class="steam" style="left:${18+i*5}%;top:2%;animation-delay:${d}s"></i>`).join(''):'')+(o[1]==='window'?`<div class="glass"></div><div class="wx"><i class="sun"></i>${Array.from({length:14},(_,i)=>`<i class="drop" style="left:${(i*7.3)%100}%;animation-delay:${(i*.13)%.8}s"></i>`).join('')}${Array.from({length:12},(_,i)=>`<i class="flake" style="left:${(i*8.7+3)%100}%;animation-delay:${(i*.41)%3.2}s"></i>`).join('')}</div>`:'');
 const WALL=['window','aircon','firstaid','frame','clock','mirror','cloud','rug'];
 room.innerHTML=`<div class="garden"></div><div class="shell"></div><div class="fx" id="fx"></div><svg class="bath" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="tile" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="skewY(-18) skewX(0)"><rect width="26" height="26" fill="#e6f4fb"/><path d="M26 0V26H0" fill="none" stroke="#b9dcef" stroke-width="2"/></pattern></defs><polygon points="129,691 352,620 544,681 321,752" fill="url(#tile)" stroke="#9cc8e3" stroke-width="2"/><polygon points="352,620 544,681 544,470 352,412" fill="#d8eef8" stroke="#9cc8e3" stroke-width="2"/><polygon points="352,412 544,470 544,460 352,402" fill="#c4e3f3"/><polygon points="395,520 470,543 470,668 395,645" fill="#bfe0f1" stroke="#9cc8e3" stroke-width="2"/><circle cx="462" cy="600" r="4" fill="#7aa8c8"/></svg>`+O.map(o=>`<div class="obj${WALL.includes(o[0])?'':' floor'}" tabindex="0" role="button" data-id="${o[0]}" aria-label="${esc(o[2])}: ${esc(o[3])}">${inner(o)}</div>`).join('')
- +`<span class="tip" id="tip"></span><div class="menu" id="menu" role="menu"></div>`
+ +`<span class="tip" id="tip"></span><button type="button" class="install" id="installBtn">바탕화면에 설치</button><div class="itip" id="itip" role="status"></div><div class="menu" id="menu" role="menu"></div>`
  +[[14,6],[30,30],[47,6],[62,18],[90,10],[6,48],[38,64],[66,58],[93,55],[24,86],[58,92],[80,82]].map((p,i)=>`<i class="sp" style="left:${p[0]}%;top:${p[1]}%;animation-delay:${(i*.37)%2.4}s"></i>`).join('');
 const el=id=>room.querySelector(`.obj[data-id="${id}"]`);
 const S=id=>state[id]||(state[id]={});
@@ -262,6 +269,13 @@ room.dataset.season=SEA;
 document.getElementById('fx').innerHTML=Array.from({length:26},(_,i)=>SEA==='summer'
  ?`<i style="left:${(i*37)%100}%;bottom:${(i*13)%45+3}%;animation-duration:${3+(i%5)}s;animation-delay:${(i*.7)%5}s"></i>`
  :`<i style="left:${(i*37)%100-8}%;animation-duration:${7+(i%6)*1.3}s;animation-delay:${-(i*1.1)}s"></i>`).join('');
+// desktop shortcut install
+const DESK='https://yom3.github.io/nadolbom-room/?mode=desktop';
+document.getElementById('installBtn').addEventListener('click',e=>{e.stopPropagation();const t=document.getElementById('itip');
+ try{const blob=new Blob(['[InternetShortcut]\r\nURL='+DESK+'\r\n'],{type:'application/octet-stream'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='나 돌봄 미니룸.url';document.body.appendChild(a);a.click();a.remove();
+  t.innerHTML='<b>바로가기 파일을 내려받았어요.</b><br>내려받은 「나 돌봄 미니룸」 파일을 바탕화면으로 옮기고 더블클릭하면 화면 가득 미니룸이 열려요.';}
+ catch(err){t.innerHTML='바탕화면용 주소: <br>'+DESK;}
+ t.classList.add('open');setTimeout(()=>t.classList.remove('open'),9000);});
 // Korea time clock
 const fmt=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit',second:'2-digit',hour12:false});
 const tick=()=>{const p=Object.fromEntries(fmt.formatToParts(new Date()).map(x=>[x.type,x.value]));const h=+p.hour%24,m=+p.minute,s=+p.second,c=el('clock');
