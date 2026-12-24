@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나 돌봄 미니룸</title>
+<meta name="claude:search" content="나 돌봄 다이어리의 꾸미기 미니룸입니다. 치즈 고양이 캐릭터와 아기 고양이가 사는 귀여운 파스텔 방에서 물건을 누르면 상황별 도움 사이트로 이동하고, 꾸미기 모드에서는 가구를 끌어서 옮기고 색과 크기를 바꿀 수 있습니다. 한국 시간 벽시계, 날씨가 바뀌는 창문, 반짝이 효과가 있는 2000년대 미니홈피 감성 페이지입니다.">
+<style>
+:root{color-scheme:light;--bg:#cfe8ff;--ink:#2f4f7f;--line:#7a9cc6;--pink:#ff8fab}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg) radial-gradient(#e6f3ff 1px,transparent 1.4px) 0 0/12px 12px;color:var(--ink);font:16px/1.55 Gulim,"굴림","Dotum","돋움","Apple SD Gothic Neo",sans-serif;overflow-x:clip;padding:16px}
+.win{max-width:1060px;margin:0 auto;background:#fff;border:3px solid var(--line)}
+.bar{display:flex;justify-content:space-between;align-items:center;background:#9ec5ef;color:#fff;padding:6px 12px;font-weight:700}
+.bar i{display:inline-block;width:14px;height:14px;margin-left:6px;border:2px solid #6d8fb8}
+.count{margin:10px 12px 0;padding:6px 10px;background:#fff6e0;border:2px solid #ffcf8a;color:#e07a2e;font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+h1{margin:14px 12px 2px;font-size:clamp(26px,5vw,40px);line-height:1.1;color:#3b5f8f}
+.sub{margin:0 12px;color:#e0789a}
+.tools{margin:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tools button{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border:2px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer}
+.tools button[aria-pressed=true]{background:#ff8fab;border-color:#ff8fab;color:#fff}
+.now{flex:1 1 280px;padding:8px 12px;border:2px solid var(--line);min-height:44px;display:flex;gap:8px;align-items:center}
+.now b{color:#d14d7a}
+.room{position:relative;margin:0 12px 10px;border-radius:6px;overflow:hidden;aspect-ratio:16/9;background:url(empty_1600.jpg) center/cover;touch-action:none;user-select:none}
+.obj{position:absolute;display:block;cursor:pointer;transform-origin:50% 92%;--sx:1;--rot:0deg;transform:scaleX(var(--sx)) rotate(var(--rot))}
+.bath{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.obj img,.obj svg{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none}
+.obj .layer{position:absolute;inset:0}
+.obj[data-id=rug]{pointer-events:none}
+.obj.floor::before{content:"";position:absolute;left:8%;right:8%;bottom:-3%;height:14%;border-radius:50%;background:radial-gradient(ellipse at center,rgba(90,60,30,.28),rgba(90,60,30,0) 70%);z-index:-1}
+.view .obj:hover,.view .obj:focus-visible{animation:wob .45s ease-in-out infinite alternate;outline:none}
+@keyframes wob{0%{transform:scaleX(var(--sx)) rotate(calc(var(--rot) - 2.5deg)) scale(1.04)}100%{transform:scaleX(var(--sx)) rotate(calc(var(--rot) + 2.5deg)) scale(1.07) translateY(-2%)}}
+.edit .obj{cursor:grab}
+.edit .obj.sel{outline:2px dashed #ff5c8a;outline-offset:3px}
+.edit .obj:active{cursor:grabbing}
+.tip{position:absolute;z-index:999;transform:translate(-50%,-120%);white-space:nowrap;background:#fff;color:#3b5f8f;border:2px solid var(--pink);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;pointer-events:none;display:none}
+.glass{position:absolute;left:24%;top:7%;width:51%;height:85%;border-radius:50%;background:radial-gradient(circle at 70% 30%,#fff8 0 1.5%,transparent 2.5%),radial-gradient(circle at 35% 60%,#fff8 0 1%,transparent 2%),radial-gradient(circle at 55% 75%,#fff6 0 1%,transparent 2%),linear-gradient(#1f2f5c,#30467a);transition:opacity .6s,transform .6s;pointer-events:none}
+.obj[data-id=window]:hover .glass,.obj[data-id=window].peek .glass{opacity:0;transform:translateY(-12%)}
+.wx{position:absolute;left:22%;top:5%;width:55%;height:89%;border-radius:50%;overflow:hidden;pointer-events:none}
+.wx i{position:absolute;display:block}
+.wx .sun{inset:0;background:radial-gradient(circle at 30% 28%,rgba(255,236,150,.9),rgba(255,236,150,0) 45%),linear-gradient(rgba(170,215,255,.5),rgba(170,215,255,.12));opacity:0}
+.wx .drop{width:2px;height:12%;background:rgba(180,215,255,.95);border-radius:2px;top:-15%;opacity:0}
+.wx .flake{width:6%;aspect-ratio:1;border-radius:50%;background:#fff;top:-10%;opacity:0}
+.wx[data-w=sun] .sun{opacity:1}
+.wx[data-w=rain] .drop{opacity:1;animation:fall .8s linear infinite}
+.wx[data-w=snow] .flake{opacity:1;animation:fall 3.2s linear infinite}
+@keyframes fall{to{transform:translateY(130%)}}
+.sp{position:absolute;width:1.3%;aspect-ratio:1;pointer-events:none;animation:tw 2.4s ease-in-out infinite;opacity:0;z-index:998}
+.sp::before,.sp::after{content:"";position:absolute;inset:0;background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+.sp::after{background:#ffe38a;transform:scale(.45)}
+@keyframes tw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+@media(prefers-reduced-motion:reduce){.sp,.wx i,.view .obj:hover{animation:none}}
+.menu{position:absolute;z-index:1000;background:#fff;border:2px solid var(--pink);border-radius:12px;padding:8px;display:none;gap:6px;flex-direction:column;min-width:210px;box-shadow:0 4px 0 rgba(122,156,198,.4)}
+.menu.open{display:flex}
+.menu a{display:block;padding:8px 10px;border-radius:8px;background:#f4f9ff;color:var(--ink);text-decoration:none;font-weight:700}
+.menu a:hover,.menu a:focus-visible{background:#fff0f5;outline:none}
+.menu small{display:block;font-weight:400;color:#7a8fb0}
+.panel{margin:0 12px 12px;padding:10px 12px;border:2px dashed var(--pink);border-radius:12px;display:none;gap:10px;flex-wrap:wrap;align-items:center}
+.edit-on .panel{display:flex}
+.panel b{min-width:7em}
+.sw{width:44px;height:44px;border-radius:10px;border:2px solid #d6e2f0;background:#fff;padding:3px;cursor:pointer}
+.sw img{width:100%;height:100%;object-fit:contain}
+.sw[aria-pressed=true]{border-color:#ff5c8a}
+.panel button.t{font:inherit;min-height:44px;padding:0 12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);cursor:pointer}
+h2{margin:6px 12px 8px;font-size:18px}
+.list{margin:0 12px 14px;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.list a{display:flex;gap:8px;align-items:center;min-height:44px;padding:8px 10px;border:2px solid var(--line);background:#f4f9ff;color:var(--ink);text-decoration:none}
+.list a:hover,.list a:focus-visible{background:#fff0f5;border-color:var(--pink);outline:none}
+.list em{font-style:normal;font-size:13px;color:#7a8fb0;margin-left:auto;white-space:nowrap}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.note{margin:0 12px 14px;font-size:13px;color:#6b84a8}
+</style>
+</head>
+<body>
+<div class="win" id="win">
+ <div class="bar"><span>my room</span><span><i style="background:#ff9aa2"></i><i style="background:#ffd27a"></i><i style="background:#9ad1a8"></i></span></div>
+ <div class="count"><span>TODAY 12 | TOTAL 2026</span><span id="kst">한국 시간</span></div>
+ <h1>나 돌봄 다이어리</h1>
+ <p class="sub">Me, Myself &amp; Me ~♡ 방 안의 물건을 눌러 보세요</p>
+ <div class="tools">
+  <button type="button" id="modeBtn" aria-pressed="false">꾸미기 모드</button>
+  <button type="button" id="resetBtn">처음 배치로</button>
+  <div class="now" aria-live="polite"><span id="nowText">치즈냥이가 기다리고 있어요. 마음에 걸리는 물건을 눌러 보세요.</span></div>
+ </div>
+ <div class="room view" id="room" role="group" aria-label="미니룸"></div>
+ <div class="panel" id="panel"><b id="selName">물건을 고르세요</b><span id="swatches" style="display:flex;gap:6px;flex-wrap:wrap"></span><button type="button" class="t" id="smaller">작게</button><button type="button" class="t" id="bigger">크게</button><button type="button" class="t" id="front">앞으로</button><button type="button" class="t" id="poseBtn" hidden>포즈 바꾸기</button><button type="button" class="t" id="flipBtn">방향 돌리기</button><button type="button" class="t" id="rotL">기울기 −</button><button type="button" class="t" id="rotR">기울기 +</button></div>
+ <h2 id="list">차례 — 쪽 순서대로</h2>
+ <ul class="list" id="links"></ul>
+ <h2>바로 연결</h2>
+ <ul class="list" id="extra"></ul>
+ <p class="note">꾸미기 모드에서 물건을 끌어 옮기고, 고른 물건의 색과 크기를 바꿀 수 있어요. 배치는 이 브라우저에 저장됩니다.</p>
+</div>
+<script>
+{
+const NOTION='https://app.notion.com/p/3ed85bab405781bb9c3cc6afbf73a4d7#';
+const L={
+ danger:['의외의 긴급 번호',5,'3ed85bab405781439958de2b4f109d2d','#f7b27a'],
+ near:['가까운 곳',6,'3ed85bab4057818ea6a0f75fc2af47a9','#f7b27a'],
+ meal:['한 끼의 기술',8,'3ed85bab4057814a8bdcc4d4e24c66c6','#f7b27a'],
+ skin:['피부와 약 사이',9,'3ed85bab405781c69c7ee4cf5ff71a22','#f5a8c4'],
+ move:['몸 쓰는 시간',10,'3ed85bab405781b8a9acfd1e16fd69df','#a8d9a0'],
+ body:['몸이 보내는 신호',11,'3ed85bab40578162a04aed25321ba939','#9cc4f2'],
+ mind:['마음 날씨',12,'3ed85bab40578117bbf8e5ed262a9072','#c3b1ec'],
+ house:['살림 리셋',13,'3ed85bab4057813e8284f47ef2f1ffd1','#a8d9a0'],
+ home:['집 공부',14,'3ed85bab4057815699d6f400b6e6d483','#f6d36b'],
+ money:['돈과 친해지기',15,'3ed85bab405781e5b31fd6c7be0a2ddd','#f6d36b'],
+ ins:['보험과 구독',16,'3ed85bab4057813d92f8ee8e3e0ace4c','#f6d36b'],
+ right:['내 권리 사용법',17,'3ed85bab40578138a676f991140dcc08','#9cc4f2']
+};
+const N=k=>({t:L[k][0]+' · '+L[k][1]+'쪽',u:NOTION+L[k][2]});
+const EXT={weatherN:{t:'내 위치 날씨',s:'네이버 날씨 · 지금 있는 곳 자동',u:'https://search.naver.com/search.naver?query=%EB%82%A0%EC%94%A8'},
+ weatherK:{t:'기상청 날씨누리',s:'동네 예보',u:'https://www.weather.go.kr'},
+ samsung:{t:'삼성전자서비스',s:'삼성 가전 수리 예약',u:'https://www.samsungsvc.co.kr'},
+ lg:{t:'LG전자 고객지원',s:'LG 가전 수리 예약',u:'https://www.lge.co.kr/support'},
+ soomgo:{t:'숨고',s:'동네 수리 기사 찾기',u:'https://soomgo.com'},
+ miso:{t:'미소',s:'청소·집수리 예약',u:'https://miso.kr'}};
+// id, file, name, hint, action (notion key | menu list | 'list'), default [left%, top%, width%]
+const O=[
+ ['rug','rug','러그','','none',[36,70,15]],
+ ['window','window','창밖의 도둑','창밖에 수상한 사람이!','danger',[69,11,12]],
+ ['aircon','aircon','에어컨','에어컨이 고장났어요','m:samsung,lg,soomgo',[35.5,20,9]],
+ ['firstaid','firstaid','구급상자','다쳤을 때 가까운 병원·약국은?','near',[10,40,4.2]],
+ ['frame','frame','집 액자','전세·이사·청약이 궁금해요','home',[52.5,15,5]],
+ ['clock','clock','한국 시계','지금 한국 시간','list',[46,23,3.4]],
+ ['mirror','mirror','거울과 약','이 약, 이 화장품 괜찮을까?','skin',[15,44,4.4]],
+ ['sink','sink','세면대','피부·약이 궁금해요','skin',[15.5,57,4.6]],
+ ['toilet','toilet','변기','막히거나 물이 새요','m:soomgo,miso',[9.5,63,4.6]],
+ ['washer','washer','세탁기','빨래가 밀렸어요','house',[24.5,58,5]],
+ ['fridge','fridge','냉장고','오늘 뭐 먹지?','meal',[51,37,6.3]],
+ ['kitchen','kitchen','조리대','오늘 뭐 해 먹지?','meal',[57,42,10]],
+ ['recycle','recycle','분리수거함','쓰레기 정리가 막막해요','house',[64,58,6.5]],
+ ['shelf','shelf','책장 위 저울','억울한 일을 당했어요','right',[46.5,40,4.5]],
+ ['bed','bed','침대','푹 쉬고 싶어요','mind',[33.5,41,14.5]],
+ ['laundry','laundry','빨래 바구니','빨래랑 쓰레기가 쌓였어요','house',[33,68,5.5]],
+ ['desk','desk','책상','열이 나고 아파요','body',[70,48,6.5]],
+ ['laptop','laptop','노트북','민원·서류를 처리해야 해요','right',[78,58,5.5]],
+ ['phone','phone','전화기','급하게 전화할 곳이 필요해요','danger',[73,64,4.5]],
+ ['door','door','현관문','밖에 나가서 갈 곳 찾기','near',[85,55.5,7]],
+ ['mailbox','mailbox','우편함','고지서가 왔어요','m:ins,money',[82,50,3.8]],
+ ['umbrella','umbrella','우산','보험·구독 정리 / 오늘 날씨','m:ins,weatherN,weatherK',[90,60,2.8]],
+ ['piggy','piggy','돼지 저금통','돈이 급하거나 관리하고 싶어요','money',[66,72,4.6]],
+ ['sofa','sofa','소파','마음이 지쳤어요','mind',[52,63,10]],
+ ['mat','mat','운동 매트','몸 좀 움직여 볼까?','move',[56,80,13]],
+ ['scale','scale','체중계','운동을 시작해 볼까?','move',[28,82,5]],
+ ['cloud','cloud','마음 구름','마음에 비가 와요','mind',[41,30,4]],
+ ['char','char','치즈냥이','눌러서 포즈 바꾸기','pose',[41,56,6.5]],
+ ['kitten','kitten','아기 냥이','눌러서 포즈 바꾸기','pose',[48,74,4]]
+];
+const HUE=[['원래',null],['주황',150],['노랑',190],['초록',260],['민트',300],['보라',60],['분홍',110],['회색','g']];
+const flt=v=>v===null||v===undefined?'none':v==='g'?'grayscale(1) brightness(1.05)':`hue-rotate(${v}deg) saturate(1.1)`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='nadolbom-room-v1';
+let state={};try{state=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){state={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
+const room=document.getElementById('room'), now=document.getElementById('nowText');
+const CLOCK=`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#fff8ec" stroke="#c9945a" stroke-width="7"/>${Array.from({length:12},(_,i)=>`<line x1="50" y1="9" x2="50" y2="${i%3?14:17}" stroke="#c9945a" stroke-width="${i%3?2:3.5}" transform="rotate(${i*30} 50 50)"/>`).join('')}<line class="hh" x1="50" y1="50" x2="50" y2="28" stroke="#5a3b2e" stroke-width="6" stroke-linecap="round"/><line class="mm" x1="50" y1="50" x2="50" y2="17" stroke="#5a3b2e" stroke-width="4" stroke-linecap="round"/><line class="ss" x1="50" y1="56" x2="50" y2="14" stroke="#ff5c8a" stroke-width="2" stroke-linecap="round"/><circle cx="50" cy="50" r="4" fill="#ff5c8a"/></svg>`;
+const POSE={char:['st/char1.png','st/char2.png','st/char3.png','st/char4.png'],kitten:['st/kit1.png','st/kit2.png','st/kit3.png','st/kit4.png']};
+const PMSG={char:['안녕! 반가워요','책 읽는 중이에요','기지개 쭈욱~','따뜻한 차 한잔'],kitten:['야옹?','쿨쿨 자는 중','털실 놀이!','기지개 쭈욱~']};
+const inner=o=>POSE[o[0]]?`<img class="pose" src="${POSE[o[0]][(state[o[0]]&&state[o[0]].p)||0]}" alt="">`:o[1]==='clock'?CLOCK:o[1]==='bed'?`<img src="st/bed_base.png" alt=""><img class="layer blanket" src="st/bed_blanket.png" alt="">`:`<img src="st/${o[1]}.png" alt="">`+(o[1]==='window'?`<div class="glass"></div><div class="wx"><i class="sun"></i>${Array.from({length:14},(_,i)=>`<i class="drop" style="left:${(i*7.3)%100}%;animation-delay:${(i*.13)%.8}s"></i>`).join('')}${Array.from({length:12},(_,i)=>`<i class="flake" style="left:${(i*8.7+3)%100}%;animation-delay:${(i*.41)%3.2}s"></i>`).join('')}</div>`:'');
+const WALL=['window','aircon','firstaid','frame','clock','mirror','cloud','rug'];
+room.innerHTML=`<svg class="bath" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="tile" width="26" height="26" patternUnits="userSpaceOnUse" patternTransform="skewY(-18) skewX(0)"><rect width="26" height="26" fill="#e6f4fb"/><path d="M26 0V26H0" fill="none" stroke="#b9dcef" stroke-width="2"/></pattern></defs><polygon points="129,691 352,620 544,681 321,752" fill="url(#tile)" stroke="#9cc8e3" stroke-width="2"/><polygon points="352,620 544,681 544,470 352,412" fill="#d8eef8" stroke="#9cc8e3" stroke-width="2"/><polygon points="352,412 544,470 544,460 352,402" fill="#c4e3f3"/><polygon points="395,520 470,543 470,668 395,645" fill="#bfe0f1" stroke="#9cc8e3" stroke-width="2"/><circle cx="462" cy="600" r="4" fill="#7aa8c8"/></svg>`+O.map(o=>`<div class="obj${WALL.includes(o[0])?'':' floor'}" tabindex="0" role="button" data-id="${o[0]}" aria-label="${esc(o[2])}: ${esc(o[3])}">${inner(o)}</div>`).join('')
+ +`<span class="tip" id="tip"></span><div class="menu" id="menu" role="menu"></div>`
+ +[[14,6],[30,30],[47,6],[62,18],[90,10],[6,48],[38,64],[66,58],[93,55],[24,86],[58,92],[80,82]].map((p,i)=>`<i class="sp" style="left:${p[0]}%;top:${p[1]}%;animation-delay:${(i*.37)%2.4}s"></i>`).join('');
+const el=id=>room.querySelector(`.obj[data-id="${id}"]`);
+const S=id=>state[id]||(state[id]={});
+const apply=o=>{const e=el(o[0]),s=state[o[0]]||{},d=o[5],x=s.x??d[0],y=s.y??d[1],w=s.w??d[2];
+ e.style.left=x+'%';e.style.top=y+'%';e.style.width=w+'%';e.style.setProperty('--sx',(s.f??o[6])?-1:1);e.style.setProperty('--rot',(s.r||0)+'deg');
+ const tgt=o[1]==='bed'?e.querySelector('.blanket'):e;tgt.style.filter=(o[1]==='clock'||POSE[o[0]])?'':flt(s.c);
+ e.style.zIndex=o[0]==='rug'?2:s.z??Math.round((y+e.offsetHeight/room.offsetHeight*100)*10);};
+const all=()=>O.forEach(apply);
+window.addEventListener('load',all);new ResizeObserver(all).observe(room);all();
+
+const tip=document.getElementById('tip'), menu=document.getElementById('menu');
+const find=e=>{const t=e.target.closest&&e.target.closest('.obj');return t?O.find(o=>o[0]===t.dataset.id):null;};
+const hint=o=>{const a=o[4];if(a==='none')return;now.innerHTML=`<b>${esc(o[2])}</b> ${esc(o[3])}`+(L[a]?` → ${esc(L[a][0])} · ${L[a][1]}쪽`:'');};
+room.addEventListener('pointerover',e=>{const o=find(e);if(!o)return;const t=el(o[0]);tip.textContent=o[2];tip.style.left=(t.offsetLeft+t.offsetWidth/2)+'px';tip.style.top=t.offsetTop+'px';tip.style.display='block';hint(o);});
+room.addEventListener('pointerout',e=>{if(find(e))tip.style.display='none';});
+
+const openMenu=(o,cx,cy)=>{const keys=o[4].slice(2).split(',');menu.innerHTML=keys.map(k=>{const v=L[k]?{t:L[k][0]+' · '+L[k][1]+'쪽',s:'노션 다이어리',u:NOTION+L[k][2]}:EXT[k];return `<a role="menuitem" href="${v.u}" target="_blank" rel="noopener">${esc(v.t)}<small>${esc(v.s)}</small></a>`;}).join('');
+ menu.classList.add('open');const r=room.getBoundingClientRect(),mw=menu.offsetWidth,mh=menu.offsetHeight;
+ menu.style.left=Math.max(6,Math.min(cx-r.left-mw/2,r.width-mw-6))+'px';menu.style.top=Math.max(6,Math.min(cy-r.top+10,r.height-mh-6))+'px';menu.querySelector('a').focus();};
+const act=(o,cx,cy)=>{const a=o[4];if(a==='none')return;if(o[0]==='window'&&!el('window').classList.contains('peek')){el('window').classList.add('peek');now.innerHTML='<b>앗!</b> 창밖에 수상한 사람이… 한 번 더 누르면 의외의 긴급 번호로 가요';setTimeout(()=>el('window').classList.remove('peek'),6000);return;}if(a==='pose'){const s=S(o[0]);s.p=((s.p||0)+1)%4;save();el(o[0]).querySelector('.pose').src=POSE[o[0]][s.p];now.innerHTML=`<b>${esc(o[2])}</b> ${PMSG[o[0]][s.p]}`;requestAnimationFrame(()=>apply(o));return;}if(a==='list'){document.getElementById('list').scrollIntoView({behavior:'smooth'});return;}
+ if(a.startsWith('m:')){openMenu(o,cx,cy);return;}window.open(NOTION+L[a][2],'_blank','noopener');};
+document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target))menu.classList.remove('open');});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.classList.remove('open');});
+
+// edit mode
+let edit=false, sel=null, drag=null;
+const modeBtn=document.getElementById('modeBtn'), win=document.getElementById('win');
+modeBtn.addEventListener('click',()=>{edit=!edit;modeBtn.setAttribute('aria-pressed',edit);room.classList.toggle('edit',edit);room.classList.toggle('view',!edit);win.classList.toggle('edit-on',edit);if(!edit&&sel){el(sel).classList.remove('sel');sel=null;}now.textContent=edit?'물건을 끌어서 옮기고, 눌러서 색과 크기를 바꿔 보세요.':'마음에 걸리는 물건을 눌러 보세요.';});
+const pick=o=>{document.getElementById('poseBtn').hidden=!POSE[o[0]];if(sel)el(sel).classList.remove('sel');sel=o[0];el(sel).classList.add('sel');document.getElementById('selName').textContent=o[1]==='bed'?'침대 (이불 색)':o[2];
+ const src=(o[1]==='clock'||POSE[o[0]])?null:o[1]==='bed'?'st/bed_blanket.png':`st/${o[1]}.png`;
+ document.getElementById('swatches').innerHTML=src?HUE.map((h,i)=>`<button type="button" class="sw" data-h="${i}" aria-label="${h[0]}" aria-pressed="${(S(sel).c??null)===h[1]}" title="${h[0]}"><img src="${src}" alt="" style="filter:${flt(h[1])}"></button>`).join(''):(POSE[o[0]]?'<span>고양이는 포즈만 바꿀 수 있어요</span>':'<span>시계는 색을 바꿀 수 없어요</span>');};
+document.getElementById('swatches').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b||!sel)return;S(sel).c=HUE[+b.dataset.h][1];save();apply(O.find(o=>o[0]===sel));pick(O.find(o=>o[0]===sel));});
+const resize=f=>{if(!sel)return;const o=O.find(o=>o[0]===sel),s=S(sel);s.w=Math.max(2,Math.min(40,(s.w??o[5][2])*f));save();apply(o);};
+document.getElementById('smaller').addEventListener('click',()=>resize(.9));
+document.getElementById('bigger').addEventListener('click',()=>resize(1.1));
+document.getElementById('front').addEventListener('click',()=>{if(!sel)return;S(sel).z=2000+Object.values(state).filter(v=>v.z).length;save();apply(O.find(o=>o[0]===sel));});
+const tweak=f=>{if(!sel)return;const o=O.find(o=>o[0]===sel);f(S(sel),o);save();apply(o);};
+document.getElementById('flipBtn').addEventListener('click',()=>tweak((s,o)=>s.f=!(s.f??o[6])));
+document.getElementById('rotL').addEventListener('click',()=>tweak(s=>s.r=Math.max(-30,(s.r||0)-3)));
+document.getElementById('rotR').addEventListener('click',()=>tweak(s=>s.r=Math.min(30,(s.r||0)+3)));
+document.getElementById('poseBtn').addEventListener('click',()=>{if(sel&&POSE[sel])act(O.find(o=>o[0]===sel),0,0);});
+document.getElementById('resetBtn').addEventListener('click',()=>{state={};save();all();if(sel)pick(O.find(o=>o[0]===sel));});
+
+room.addEventListener('pointerdown',e=>{const o=find(e);if(!o)return;const t=el(o[0]);drag={o,sx:e.clientX,sy:e.clientY,x:t.offsetLeft,y:t.offsetTop,moved:false};if(edit){t.setPointerCapture(e.pointerId);pick(o);}});
+room.addEventListener('pointermove',e=>{if(!drag||!edit)return;const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(Math.abs(dx)+Math.abs(dy)>4)drag.moved=true;if(!drag.moved)return;
+ const r=room.getBoundingClientRect(),s=S(drag.o[0]);s.x=Math.max(-5,Math.min(98,(drag.x+dx)/r.width*100));s.y=Math.max(-5,Math.min(95,(drag.y+dy)/r.height*100));apply(drag.o);});
+room.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;if(edit){if(d.moved)save();return;}if(!d.moved)act(d.o,e.clientX,e.clientY);});
+room.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const o=find(e);if(!o)return;e.preventDefault();if(edit){pick(o);return;}const t=el(o[0]).getBoundingClientRect();act(o,t.left+t.width/2,t.top+t.height/2);});
+
+// Korea time clock
+const fmt=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit',second:'2-digit',hour12:false});
+const tick=()=>{const p=Object.fromEntries(fmt.formatToParts(new Date()).map(x=>[x.type,x.value]));const h=+p.hour%24,m=+p.minute,s=+p.second,c=el('clock');
+ c.querySelector('.hh').setAttribute('transform',`rotate(${(h%12)*30+m*.5} 50 50)`);c.querySelector('.mm').setAttribute('transform',`rotate(${m*6+s*.1} 50 50)`);c.querySelector('.ss').setAttribute('transform',`rotate(${s*6} 50 50)`);
+ document.getElementById('kst').textContent=`한국 시간 ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;};
+tick();setInterval(tick,1000);
+const wx=room.querySelector('.wx'),W=['night','sun','rain','snow'];let wi=0;setInterval(()=>{wi=(wi+1)%4;wx.dataset.w=W[wi];},5000);
+
+document.getElementById('links').innerHTML=Object.values(L).map(v=>`<li><a href="${NOTION+v[2]}" target="_blank" rel="noopener"><span class="dot" style="background:${v[3]}"></span>${esc(v[0])}<em>${v[1]}쪽</em></a></li>`).join('');
+document.getElementById('extra').innerHTML=Object.values(EXT).map(v=>`<li><a href="${v.u}" target="_blank" rel="noopener"><span class="dot" style="background:#9cc4f2"></span>${esc(v.t)}<em>${esc(v.s)}</em></a></li>`).join('');
+}
+</script>
+</body>
+</html>
