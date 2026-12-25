@@ -303,7 +303,7 @@ const bathApply=()=>{const b=state.bath||{};const sc=b.s||1,ts=b.t||26;
  room.querySelector('.bath').style.zIndex=b.z||1;document.getElementById('bWall').style.filter=bflt(b.w);document.getElementById('bTile').style.filter=bflt(b.f);
  document.getElementById('bAll').setAttribute('transform',`translate(${(b.dx||0)*16} ${(b.dy||0)*9}) translate(129 752) scale(${sc}) translate(-129 -752) translate(336 752) skewY(${b.r||0}) scale(${b.fl?-1:1} 1) translate(-336 -752)`);
  {const v=b.v||1,k2=-71/223;document.getElementById('bBack').setAttribute('transform',`matrix(1 ${((1-v)*k2).toFixed(4)} 0 ${v} 0 ${((1-v)*(691-k2*129)).toFixed(2)})`);}
- {const v=b.dv||1,k=61/192;document.getElementById('bDoor').setAttribute('transform',`matrix(1 ${((1-v)*k).toFixed(4)} 0 ${v} 0 ${((1-v)*(620-k*352)).toFixed(2)})`);}
+ {const v=(b.dv||1)*Math.max(1.12,(b.v||1)*.92),k=61/192;document.getElementById('bDoor').setAttribute('transform',`matrix(1 ${((1-v)*k).toFixed(4)} 0 ${v} 0 ${((1-v)*(620-k*352)).toFixed(2)})`);}
  {const v=b.v||1,k=61/192;document.getElementById('bPart').setAttribute('transform',`matrix(1 ${((1-v)*k).toFixed(4)} 0 ${v} 0 ${((1-v)*(620-k*352)).toFixed(2)})`);}
  const pt=document.getElementById('tile');pt.setAttribute('width',ts);pt.setAttribute('height',ts);pt.querySelector('rect').setAttribute('width',ts);pt.querySelector('rect').setAttribute('height',ts);pt.querySelector('path').setAttribute('d',`M${ts} 0V${ts}H0`);
  [['bwSw','w'],['btSw','f']].forEach(([id,k])=>document.getElementById(id).innerHTML=BC.map((c,i)=>`<button type="button" data-k="${k}" data-i="${i}" title="${c[0]}" aria-label="${c[0]}" aria-pressed="${(b[k]??null)===c[1]}" style="background:#d8eef8;filter:${bflt(c[1])}"></button>`).join(''));};
