@@ -17,7 +17,7 @@ body{background:var(--bg) radial-gradient(#e6f3ff 1px,transparent 1.4px) 0 0/12p
 h1{margin:14px 12px 2px;font-size:clamp(26px,5vw,40px);line-height:1.1;color:#3b5f8f}
 .sub{margin:0 12px;color:#e0789a}
 .tools{margin:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.tools button{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border:2px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer}
+.tools button{font:inherit;font-size:12px;font-weight:700;min-height:28px;padding:0 10px;border:1.5px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer}
 .tools button[aria-pressed=true]{background:#ff8fab;border-color:#ff8fab;color:#fff}
 .now{flex:1 1 280px;padding:8px 12px;border:2px solid var(--line);min-height:44px;display:flex;gap:8px;align-items:center}
 .now b{color:#d14d7a}
@@ -150,6 +150,8 @@ body.full .itip{position:fixed;right:14px;bottom:60px}
 .walls polygon{fill:transparent;opacity:.9}
 .room.edit .walls polygon{pointer-events:visiblePainted;cursor:pointer}
 .walls.on polygon{stroke:#ff8fab;stroke-width:6;stroke-dasharray:14 10}
+.tools{gap:5px}.tools button{white-space:nowrap;flex:0 0 auto}.tools .now{font-size:13px;padding:4px 10px;min-height:0;flex:1 1 100%;order:9}
+@media(max-width:420px){.tools button{font-size:11px;padding:0 8px;min-height:26px}}
 </style>
 </head>
 <body>
