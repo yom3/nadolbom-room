@@ -485,6 +485,7 @@ document.getElementById('installBtn').addEventListener('click',e=>{e.stopPropaga
 document.getElementById('itip').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;const t=document.getElementById('itip');
  if(b.classList.contains('x'))t.classList.remove('open');
  else if(b.dataset.k)guide(b.dataset.k);
+ else if(b.classList.contains('dl')&&document.body.classList.contains('embed')){save();window.open('https://yom3.github.io/nadolbom-room/dl.html#u='+encodeURIComponent(wpURL())+'&n='+encodeURIComponent(state.roomName||'내 방'),'_blank');b.textContent='새 탭에서 받고 있어요 ✓';}
  else if(b.classList.contains('dl')){save();const u=wpURL().replace(/"/g,'%22');const h=`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>나 돌봄 미니룸 바탕화면</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;background:#0f1d3d;color:#fff;font-family:sans-serif}a{color:#ffd3df}</style></head><body><p style="padding:20px">미니룸을 여는 중… 안 열리면 <a href="${u}">여기</a>를 눌러요.</p><script>location.replace(${JSON.stringify(u)});<\/script></body></html>`;
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([h],{type:'text/html'}));a.download=`${(state.roomName||'내 방').replace(/[\\/:*?"<>|]/g,'')}_바탕화면.html`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);b.textContent='받았어요 ✓ 다운로드 폴더를 확인해요';}
  else if(b.classList.contains('cp')){const ok=()=>{b.textContent='복사됐어요 ✓';};
