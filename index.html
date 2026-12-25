@@ -137,6 +137,8 @@ body.full .itip{position:fixed;right:14px;bottom:60px}
 .room.view .obj[data-id=rug]{pointer-events:none}
 .zsw{display:inline-flex;flex-direction:column;align-items:center;width:46px;padding:2px;border:2px solid #fff;border-radius:10px;background:#fff8fb;box-shadow:0 0 0 1px #9cc8e3;cursor:pointer}.zsw img{height:40px;width:auto;object-fit:contain}.zsw small{font-size:10px;line-height:1.2;color:#6a5a7a}.zsw[aria-pressed=true]{box-shadow:0 0 0 2px #ff6f96;background:#ffe3ee}
 .flr{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible;display:none}
+.onlyN{display:none;font-size:12px;color:#7a6a8a;align-self:center}
+body.viewonly #modeBtn,body.viewonly #saveBtn,body.viewonly #resetBtn,body.viewonly #panel{display:none!important}body.viewonly .onlyN{display:inline}
 .floorctl:not([hidden]){display:inline-flex;gap:8px;flex-wrap:wrap;align-items:center}
 .wallctl:not([hidden]){display:inline-flex;gap:8px;flex-wrap:wrap;align-items:center}
 .bathctl:not([hidden]){display:inline-flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -158,7 +160,8 @@ body.full .itip{position:fixed;right:14px;bottom:60px}
 </style>
 </head>
 <body>
-<script>if(/[?&]mode=(desktop|wallpaper)/.test(location.search)){document.body.classList.add('full');if(/wallpaper/.test(location.search)){document.body.classList.add('wp');const m=location.search.match(/[?&]size=(\d+)/);if(m)document.documentElement.style.setProperty('--wpw',Math.min(100,Math.max(30,+m[1]))+'vw');}}else try{if(window.self!==window.top)document.body.classList.add('embed')}catch(e){document.body.classList.add('embed')}</script>
+<script>if(/[?&]mode=(desktop|wallpaper)/.test(location.search)){document.body.classList.add('full');if(/wallpaper/.test(location.search)){document.body.classList.add('wp');const m=location.search.match(/[?&]size=(\d+)/);if(m)document.documentElement.style.setProperty('--wpw',Math.min(100,Math.max(30,+m[1]))+'vw');}}else try{if(window.self!==window.top)document.body.classList.add('embed')}catch(e){document.body.classList.add('embed')}
+if(!document.body.classList.contains('embed')&&!/[?&]edit=1/.test(location.search))document.body.classList.add('viewonly');</script>
 <div class="win" id="win">
  <div class="bar"><span>my room</span><span><i style="background:#ff9aa2"></i><i style="background:#ffd27a"></i><i style="background:#9ad1a8"></i></span></div>
  <div class="count"><span>TODAY 12 | TOTAL 2026</span><span id="kst">한국 시간</span></div>
@@ -168,6 +171,7 @@ body.full .itip{position:fixed;right:14px;bottom:60px}
   <button type="button" id="modeBtn" aria-pressed="false">꾸미기 모드</button>
   <button type="button" id="saveBtn">지금 배치 저장</button>
   <button type="button" id="resetBtn">처음 배치로</button>
+  <span class="onlyN">꾸미기는 노션 페이지에서 할 수 있어요 🎨</span>
   <div class="now" aria-live="polite"><span id="nowText">나를 돌보며 사는 이 방에서 맘에 걸리는 걸 눌러봐요.</span></div>
  </div>
  <div class="room view" id="room" role="group" aria-label="미니룸"></div>
@@ -471,7 +475,7 @@ document.getElementById('fx').innerHTML=Array.from({length:26},(_,i)=>SEA==='sum
  :`<i style="left:${(i*37)%100-8}%;animation-duration:${7+(i%6)*1.3}s;animation-delay:${-(i*1.1)}s"></i>`).join('');
 // live wallpaper guide
 const GUIDE={
- win:`<h4>윈도우: Lively Wallpaper (무료)</h4><ol><li>마이크로소프트 스토어에서 <b>Lively Wallpaper</b>를 설치해요.</li><li>Lively를 열고 왼쪽 위 <b>＋(배경화면 추가)</b>를 눌러요.</li><li>아래 주소를 붙여 넣고 <b>→</b> 를 눌러요.</li><li>목록에 생긴 미니룸을 눌러 <b>배경화면으로 설정</b>하면 끝!</li></ol>`,
+ win:`<h4>윈도우: Lively Wallpaper (무료)</h4><button type="button" class="dl">⬇ 내 방 바탕화면 파일 받기</button><ol><li>꾸민 다음 위 버튼으로 <b>파일을 받아요</b>. (지금 배치가 담겨 있어요)</li><li>마이크로소프트 스토어에서 <b>Lively Wallpaper</b>를 설치해요.</li><li>받은 파일을 <b>Lively 창에 끌어다 놓아요</b>.</li><li>목록에 생긴 미니룸을 눌러 <b>배경화면으로 설정</b>하면 끝!</li></ol><small>파일 대신 주소로 하려면: Lively 왼쪽 위 ＋ → 아래 주소 붙여 넣기</small>`,
  mac:`<h4>맥: Plash (무료)</h4><ol><li>앱 스토어에서 <b>Plash</b>를 설치해요.</li><li>메뉴 막대의 Plash 아이콘 → <b>Add Website</b>를 눌러요.</li><li>아래 주소를 붙여 넣고 저장해요.</li><li>누르기도 하려면 Plash 메뉴에서 <b>Browsing Mode</b>를 켜요.</li></ol>`};
 function guide(k){const t=document.getElementById('itip');
  t.innerHTML=`<button type="button" class="x" aria-label="닫기">×</button><div class="tabs"><button type="button" data-k="win" aria-pressed="${k==='win'}">윈도우</button><button type="button" data-k="mac" aria-pressed="${k==='mac'}">맥</button></div>${GUIDE[k]}<code>${wpURL()}</code><button type="button" class="cp">주소 복사</button><br><small>지금 꾸민 배치 그대로 배경화면에 나와요.</small><br><small>시계·날씨·계절이 바탕화면에서도 그대로 움직여요. 휴대폰은 웹 배경화면을 지원하지 않아요.</small>`;
@@ -481,6 +485,8 @@ document.getElementById('installBtn').addEventListener('click',e=>{e.stopPropaga
 document.getElementById('itip').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;const t=document.getElementById('itip');
  if(b.classList.contains('x'))t.classList.remove('open');
  else if(b.dataset.k)guide(b.dataset.k);
+ else if(b.classList.contains('dl')){save();const u=wpURL().replace(/"/g,'%22');const h=`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>나 돌봄 미니룸 바탕화면</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;background:#0f1d3d;color:#fff;font-family:sans-serif}a{color:#ffd3df}</style></head><body><p style="padding:20px">미니룸을 여는 중… 안 열리면 <a href="${u}">여기</a>를 눌러요.</p><script>location.replace(${JSON.stringify(u)});<\/script></body></html>`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([h],{type:'text/html'}));a.download=`${(state.roomName||'내 방').replace(/[\\/:*?"<>|]/g,'')}_바탕화면.html`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);b.textContent='받았어요 ✓ 다운로드 폴더를 확인해요';}
  else if(b.classList.contains('cp')){const ok=()=>{b.textContent='복사됐어요 ✓';};
   (navigator.clipboard?navigator.clipboard.writeText(wpURL()).then(ok):Promise.reject()).catch(()=>{const r=document.createRange();r.selectNodeContents(t.querySelector('code'));getSelection().removeAllRanges();getSelection().addRange(r);b.textContent='주소를 선택했어요. Ctrl+C로 복사';});}});
 // Korea time clock
