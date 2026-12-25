@@ -397,7 +397,24 @@ const roamer=(id,speed,walkPose,restPoses,restMin,restMax,front)=>{let P=null,G=
   if(dist<=sp){P=G;G=null;wait=restMin+Math.random()*(restMax-restMin);e.querySelector('.pose').src=POSE[id][restPoses[Math.floor(Math.random()*restPoses.length)]];}
   else{P=[P[0]+dx/dist*sp,P[1]+dy/dist*sp];e.style.setProperty('--sx',dx<0?-1:1);e.classList.add('walk');}
   e.style.transition='none';e.style.left=(P[0]-w/2)+'%';e.style.top=(P[1]-h)+'%';e.style.zIndex=front?2900:Math.round(P[1]*10)+5;};};
-const roamK=roamer('kitten',19,3,[0,2,3],.3,1.2,true);
+// kitten: naps on the sofa, then runs round and round inside the rug, then back to the sofa
+const relRect=id=>{const e=el(id);if(!e)return null;const r=room.getBoundingClientRect(),q=e.getBoundingClientRect();return {x:(q.left-r.left)/r.width*100,y:(q.top-r.top)/r.height*100,w:q.width/r.width*100,h:q.height/r.height*100};};
+const roamK=(()=>{let mode='sofa',T=0,A=0,P=null;
+ return dt=>{const e=el('kitten');if(!e)return;if(edit||drag||document.hidden){e.classList.remove('walk');P=null;return;}
+  const w=parseFloat(e.style.width)||4,h=e.offsetHeight/room.offsetHeight*100;if(!h)return;
+  const so=relRect('sofa'),ru=relRect('rug');if(!so||!ru)return;
+  const seat=[so.x+so.w*.55,so.y+so.h*.62];const rc=[ru.x+ru.w/2,ru.y+ru.h/2],rx=ru.w*.3,ry=ru.h*.28;
+  if(!P)P=[parseFloat(e.style.left)+w/2,parseFloat(e.style.top)+h];
+  let G;T+=dt;
+  if(mode==='sofa'){G=seat;if(T>6){mode='toRug';T=0;}}
+  else if(mode==='toRug'){A=Math.atan2((P[1]-rc[1])/ry,(P[0]-rc[0])/rx);G=[rc[0]+rx*Math.cos(A),rc[1]+ry*Math.sin(A)];if(Math.hypot(G[0]-P[0],G[1]-P[1])<1){mode='circle';T=0;}}
+  else if(mode==='circle'){A+=dt*1.6;G=[rc[0]+rx*Math.cos(A),rc[1]+ry*Math.sin(A)];if(T>9){mode='toSofa';T=0;}}
+  else {G=seat;if(Math.hypot(G[0]-P[0],G[1]-P[1])<1){mode='sofa';T=0;e.querySelector('.pose').src=POSE.kitten[1];}}
+  const dx=G[0]-P[0],dy=G[1]-P[1],d=Math.hypot(dx,dy),sp=(mode==='circle'?30:16)*dt;
+  if(d>.05){const k=Math.min(1,sp/d);P=[P[0]+dx*k,P[1]+dy*k];e.style.setProperty('--sx',dx<0?-1:1);}
+  const moving=mode!=='sofa';e.classList.toggle('walk',moving);
+  if(moving&&!e.querySelector('.pose').src.includes('kit4'))e.querySelector('.pose').src=POSE.kitten[3];
+  e.style.transition='none';e.style.left=(P[0]-w/2)+'%';e.style.top=(P[1]-h)+'%';e.style.zIndex=2900;};})();
 let rT=0;setInterval(()=>{const t=performance.now(),dt=rT?Math.min(.1,(t-rT)/1000):0;rT=t;roamK(dt);},40);
 // season by Korea date (override with ?season=spring|summer|autumn|winter)
 const SEA=(()=>{const q=(location.search.match(/season=(\w+)/)||[])[1];if(['spring','summer','autumn','winter'].includes(q))return q;
